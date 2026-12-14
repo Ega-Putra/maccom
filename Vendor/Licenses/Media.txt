@@ -1,0 +1,41 @@
+Maccom media tools · local preview
+These standalone programs run as separate processes. Their respective licenses apply.
+
+FFmpeg and FFprobe 9.1
+Copyright (c) 2000-2026 the FFmpeg developers. GPL version 3 or later.
+https://ffmpeg.org/ · https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+Binaries by Martin Riedl: https://ffmpeg.martin-riedl.de/
+Build scripts: https://git.martin-riedl.de/ffmpeg/build-script
+The two original slices are combined using lipo and signed for the app.
+Packages: https://ffmpeg.martin-riedl.de/download/macos/{build}/{tool}.pkg
+amd64/1795212433_9.1 and arm64/1795207104_9.1, tools ffmpeg and ffprobe.
+See GPL-3.0.txt and the configuration below.
+
+ImageMagick 7.1.2-11
+Copyright (c) 1999 ImageMagick Studio LLC. See ImageMagick.txt.
+https://github.com/ImageMagick/ImageMagick/tree/7.1.2-11
+Universal standalone build by Edward Mendelson and Jens Berger
+https://mendelson.org/imagemagick.html
+https://mendelson.org/ImageMagick-7.1.2-11.dmg
+Re-signed for Maccom. See the configuration below.
+
+These links document provenance. Public distributors must also provide the
+corresponding source for GPL components and review the individual libraries.
+ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers
+built with Apple clang version 14.0.0 (clang-1400.0.29.102)
+configuration: --prefix=/Volumes/ffmpeg_arm64/out --pkg-config-flags=--static --extra-version='https://www.martin-riedl.de' --enable-gray --enable-libxml2 --enable-version3 --enable-gpl --enable-openssl --enable-libfreetype --enable-fontconfig --enable-libharfbuzz --enable-libbluray --enable-libsnappy --enable-libsrt --enable-libvmaf --enable-libass --enable-libklvanc --enable-libzimg --enable-libzvbi --enable-libaom --enable-libdav1d --enable-libopenh264 --enable-libopenjpeg --enable-librav1e --enable-libsvtav1 --enable-libvpx --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libopus --enable-libvorbis --enable-libtheora
+libavutil      61. 19.100 / 61. 19.100
+libavcodec     63. 24.100 / 63. 24.100
+libavformat    63. 16.100 / 63. 16.100
+libavdevice    63.  5.100 / 63.  5.100
+libavfilter    12.  8.100 / 12.  8.100
+libswscale     10.  5.100 / 10.  5.100
+libswresample   7.  6.100 /  7.  6.100
+
+Exiting with exit code 0
+Version: ImageMagick 7.1.2-11 Q16-HDRI aarch64 3f47b60c0:20251211 https://imagemagick.org
+Copyright: (C) 1999 ImageMagick Studio LLC
+License: https://imagemagick.org/script/license.php
+Features: Cipher DPC HDRI Zero-configuration 
+Delegates (built-in): bzlib djvu freetype heic jng jp2 jpeg lcms png raw tiff webp zlib
+Compiler: clang (17.0.0)

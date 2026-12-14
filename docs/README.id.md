@@ -1,0 +1,34 @@
+<p align="center"><img src="../Assets/Maccom.png" alt="Ikon Maccom" width="112"></p>
+
+# Maccom untuk macOS
+
+Kompres PDF, dokumen Office, gambar, dan video langsung dari Finder. File asli tetap di tempatnya. Maccom hanya menyimpan salinan jika ukurannya lebih kecil.
+
+[English](../README.md) · [Unduh versi 1.0.1](https://github.com/Ega-Putra/maccom/releases/tag/v1.0.1) · [Perbandingan ukuran](../README.md#compression-results) · [Panduan build](BUILD.md)
+
+## Instalasi
+
+1. Buka **Tentang Mac Ini** di menu Apple. Pilih DMG Apple Silicon untuk chip seri M atau Intel untuk prosesor Intel. Paket Universal bisa dipakai untuk keduanya. Butuh macOS 14 atau lebih baru.
+2. Buka DMG dan seret Maccom ke folder Aplikasi. Keluarkan DMG lalu buka Maccom dari Aplikasi.
+3. Pilih **Atur Ekstensi…** dan aktifkan **MaccomFinder** di Ekstensi Finder. Tanpa ekstensi, kamu tetap bisa memakai **Pilih File…**.
+
+Versi pratinjau masih menggunakan tanda tangan lokal dan belum dinotarisasi Apple. macOS mungkin memblokir unduhan. Semua paket menyertakan FFmpeg, FFprobe, dan ImageMagick. Tidak perlu memasang alat tambahan.
+
+## Penggunaan
+
+Klik kanan file di Finder lalu pilih **Kompres PDF** atau perintah sesuai jenis file. Kamu bisa memilih beberapa format sekaligus. Setiap file diproses terpisah. Hasil seperti `Laporan - Dikompres.pdf` muncul di folder asal. Jika nama sudah ada, Maccom menambahkan nomor.
+
+Aktifkan **Mode lanjutan** untuk memilih Rendah, Sedang, atau Tinggi. Rendah mempertahankan lebih banyak detail. Tinggi bisa mengurangi ketajaman gambar. Untuk penggunaan sekali klik, PDF dioptimalkan untuk layar, sedangkan file lain memakai Sedang.
+
+Panel progres otomatis muncul ketika proses cukup lama. Video menampilkan persentase jika durasinya tersedia. Nonaktifkan **Tampilkan dialog setelah kompresi** bila ingin bekerja tanpa dialog hasil. Pesan kesalahan tetap muncul.
+
+## Format dan privasi
+
+- PDF tetap berupa PDF. Dokumen Office modern seperti DOCX, XLSX, dan PPTX dikompresi dengan mengoptimalkan gambar di dalamnya. File teks saja mungkin tidak mengecil.
+- Beberapa format berubah saat disalin. Contohnya RAW ke JPEG, PSD ke PNG datar, dan beberapa video lama ke MP4. Simpan versi asli untuk tanda tangan digital, layer, HDR, dan trek media tambahan.
+- File diproses di Mac. Atur izin Downloads, Documents, atau Desktop melalui **Akses folder**. Akses disk penuh tidak diperlukan.
+- Ikon Dock muncul saat pengaturan dibuka. Setelah pengaturan ditutup dan antrean serta dialog selesai, aplikasi utama keluar otomatis. Ekstensi Finder tetap tersedia.
+
+Jika menu hilang, pastikan hanya satu Maccom terpasang, ekstensi aktif, dan semua file yang dipilih [didukung](../Menu.swift). Coba file di folder pengguna lokal. Untuk lokasi lain gunakan **Pilih File…**.
+
+Kode Maccom memakai [GPL-3.0-only](../LICENSE). [Komponen media](../Vendor/SOURCES.md) memakai lisensinya masing-masing.

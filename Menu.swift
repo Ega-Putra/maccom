@@ -1,0 +1,34 @@
+import Foundation
+
+struct PDFMenu: Codable {
+    static let advancedKey = "advancedCompression"
+    static let choices = ["Low", "Medium", "High"]
+    let choice: String?
+    let files: [URL]
+}
+
+enum Documents {
+    static let groups = [
+        "word": ["docx", "docm", "dotx", "dotm"],
+        "xl": ["xlsx", "xlsm", "xltx", "xltm", "xlsb"],
+        "ppt": ["pptx", "pptm", "potx", "potm", "ppsx", "ppsm"]
+    ]
+    static let images = "jpg jpeg jpe jfif jxl svg png apng gif webp heic heif avif tif tiff bmp dib jp2 j2k jpf tga ico icns psd psb ppm pgm pbm pnm pam qoi hdr dng cr2 cr3 nef nrw arw srf sr2 raf rw2 orf pef srw raw".components(separatedBy: " ")
+    static let videos = "mp4 mov m4v mkv webm avi wmv asf mpg mpeg mpe m2v m2p vob ts m2ts mts m2t 3gp 3gpp 3g2 flv f4v ogv ogm divx mxf dv rm rmvb mod tod h264 h265 hevc av1 ivf m4s".components(separatedBy: " ")
+    static let formats = images + videos + ["pdf"] + groups.values.flatMap { $0 }
+    static func supports(_ file: URL) -> Bool {
+        file.isFileURL && !file.hasDirectoryPath && !file.lastPathComponent.hasPrefix("~$")
+            && formats.contains(file.pathExtension.lowercased())
+    }
+    static func title(_ files: [URL]) -> String {
+        let types = Set(files.map { $0.pathExtension.uppercased() })
+        if types.count == 1, let ext = types.first { return String(format: L("Compress %@"), ext) }
+        if files.allSatisfy({ images.contains($0.pathExtension.lowercased()) }) { return L("Compress Images") }
+        if files.allSatisfy({ videos.contains($0.pathExtension.lowercased()) }) { return L("Compress Videos") }
+        return L("Compress Files")
+    }
+}
+
+func L(_ key: String) -> String {
+    Bundle.main.localizedString(forKey: key, value: key, table: nil)
+}

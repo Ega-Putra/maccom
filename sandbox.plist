@@ -1,0 +1,1 @@
+<plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.temporary-exception.shared-preference.read-only</key><array><string>local.maccom.pdf</string></array></dict></plist>

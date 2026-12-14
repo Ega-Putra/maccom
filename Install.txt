@@ -1,0 +1,26 @@
+Maccom 1.0.1 · macOS 14+ · Apple silicon & Intel
+Local test build / Versi uji lokal
+
+ENGLISH
+
+1. Drag Maccom to Applications. Eject the disk image, then open Maccom from Applications.
+2. Choose Manage Extensions and enable MaccomFinder under Finder Extensions.
+3. Right-click a supported file in Finder and choose Compress. You can also click Choose Files in Maccom.
+
+Advanced mode lets you pick Low, Medium, or High. Higher compression may reduce detail. Maccom keeps the original and saves a copy in the same folder only when it is smaller. Allow access only to folders you use. Full Disk Access is not required.
+
+Processing is local. PDF, modern Office documents and common photos and videos work with system frameworks. FFmpeg, FFprobe and ImageMagick are included. No additional installation or download is required. Keep originals for signed files, editable layers, and HDR video.
+
+This preview has a local signature only. macOS may block downloaded copies. Use a notarized release for public installation.
+
+BAHASA INDONESIA
+
+1. Seret Maccom ke Aplikasi. Keluarkan disk instalasi, lalu buka Maccom dari Aplikasi.
+2. Klik Atur Ekstensi dan aktifkan MaccomFinder di Ekstensi Finder.
+3. Klik kanan file yang didukung di Finder lalu pilih Kompres. Kamu juga bisa menggunakan Pilih File di Maccom.
+
+Mode lanjutan menyediakan pilihan Rendah, Sedang, dan Tinggi. Kompresi lebih tinggi dapat mengurangi detail. Maccom mempertahankan file asli dan hanya menyimpan salinan di folder asal jika ukurannya lebih kecil. Izinkan akses hanya untuk folder yang dipakai. Akses disk penuh tidak diperlukan.
+
+Semua proses berjalan lokal. PDF, dokumen Office modern, serta foto dan video umum bisa diproses dengan fitur bawaan macOS. FFmpeg, FFprobe, dan ImageMagick sudah disertakan. Tidak perlu mengunduh atau memasang alat tambahan. Simpan file asli untuk dokumen bertanda tangan, gambar berlapis, dan video HDR.
+
+Versi uji ini memakai tanda tangan lokal. macOS bisa memblokir salinan unduhan. Gunakan versi yang sudah dinotarisasi untuk distribusi publik.
