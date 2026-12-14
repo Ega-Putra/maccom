@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
 temp=$(mktemp -d)
-swiftc -I "$(brew --prefix libarchive)/include" -import-objc-header Archive.h -larchive Office.swift Menu.swift Media.swift Compress.swift Tests/OfficeTest.swift -o "$temp/check"
+swiftc -I "$(brew --prefix libarchive)/include" -import-objc-header Sources/Compression/Archive.h -larchive Sources/Compression/Office.swift Sources/Shared/Menu.swift Sources/Compression/Media.swift Sources/Compression/Compress.swift Tests/OfficeTest.swift -o "$temp/check"
 cd "$temp"
 python3 "$root/Tests/office.py"
 ./check *.docx *.xlsx *.pptx

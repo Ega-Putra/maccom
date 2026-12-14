@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Produce a native build from an already verified universal app.
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 cpu=${1:-$(uname -m)}
 case "$cpu" in
     arm64|x86_64) ;;
@@ -24,7 +24,7 @@ if [[ -n "${SIGN_IDENTITY:-}" ]]; then sign+=(--timestamp); fi
 for tool in ffmpeg ffprobe magick; do
     codesign "${sign[@]}" -i "local.maccom.pdf.$tool" "$out/Contents/Helpers/$tool"
 done
-codesign "${sign[@]}" --entitlements sandbox.plist "$out/Contents/PlugIns/MaccomFinder.appex"
+codesign "${sign[@]}" --entitlements Sources/Finder/sandbox.plist "$out/Contents/PlugIns/MaccomFinder.appex"
 codesign "${sign[@]}" "$out"
 zsh Tests/check-bundle.sh "$out"
 du -sh "$out"

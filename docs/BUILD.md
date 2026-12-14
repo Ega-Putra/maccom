@@ -13,7 +13,7 @@ git clone https://github.com/Ega-Putra/maccom.git
 cd maccom
 brew install libarchive
 zsh scripts/fetch-tools.sh
-zsh build.sh
+zsh scripts/build.sh
 open Maccom.app
 ```
 
@@ -40,8 +40,8 @@ For PDF tests, run the following from the repository root in zsh.
 
 ```sh
 work=$(mktemp -d)
-common=(-I "$(brew --prefix libarchive)/include" -import-objc-header Archive.h -larchive Office.swift Menu.swift Media.swift Compress.swift)
-swiftc "$common[@]" Test.swift -o "$work/pdf"
+common=(-I "$(brew --prefix libarchive)/include" -import-objc-header Sources/Compression/Archive.h -larchive Sources/Compression/Office.swift Sources/Shared/Menu.swift Sources/Compression/Media.swift Sources/Compression/Compress.swift)
+swiftc "$common[@]" Tests/PDFTest.swift -o "$work/pdf"
 "$work/pdf" | tee "$work/results"
 swiftc "$common[@]" Tests/PDFLevels.swift -o "$work/levels"
 "$work/levels" "$(awk '/Test-true.pdf/{print $1}' "$work/results")"
@@ -54,14 +54,14 @@ The PDF fixture draws a 2,000 × 2,000 RGB noise image and selectable text onto 
 ## Package and verify
 
 ```sh
-zsh package.sh Maccom.app
+zsh scripts/package.sh Maccom.app
 for cpu in arm64 x86_64; do
-  zsh split-build.sh "$cpu"
-  zsh package.sh "build/$cpu/Maccom.app"
+  zsh scripts/split-build.sh "$cpu"
+  zsh scripts/package.sh "build/$cpu/Maccom.app"
 done
 ```
 
-The split script extracts the requested architecture from the application, Finder extension and three media tools. It re-signs each component and runs the bundle checks. Use `zsh icon.sh` only when replacing the icon artwork.
+The split script extracts the requested architecture from the application, Finder extension and three media tools. It re-signs each component and runs the bundle checks. Use `zsh scripts/icon.sh` only when replacing the icon artwork.
 
 The default signature is ad hoc. For public notarized builds, set `SIGN_IDENTITY` to a valid Developer ID Application identity before building and packaging. Complete [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution), staple the ticket and regenerate checksums before publishing. Include the [media sources](../Vendor/SOURCES.md) alongside the installers.
 
@@ -69,9 +69,9 @@ The default signature is ad hoc. For public notarized builds, set `SIGN_IDENTITY
 
 | File | Responsibility |
 | --- | --- |
-| [Finder.swift](../Finder.swift), [Menu.swift](../Menu.swift) | Finder selection, menu commands, request handoff and supported extensions |
-| [main.swift](../main.swift), [Settings.swift](../Settings.swift) | App lifecycle, file picker, queue and results |
-| [Compress.swift](../Compress.swift) | PDF compression and output naming |
-| [Office.swift](../Office.swift) | Package processing and embedded images |
-| [Media.swift](../Media.swift) | Image and video processing, progress and validation |
+| [Finder.swift](../Sources/Finder/Finder.swift), [Menu.swift](../Sources/Shared/Menu.swift) | Finder selection, menu commands, request handoff and supported extensions |
+| [main.swift](../Sources/App/main.swift), [Settings.swift](../Sources/App/Settings.swift) | App lifecycle, file picker, queue and results |
+| [Compress.swift](../Sources/Compression/Compress.swift) | PDF compression and output naming |
+| [Office.swift](../Sources/Compression/Office.swift) | Package processing and embedded images |
+| [Media.swift](../Sources/Compression/Media.swift) | Image and video processing, progress and validation |
 | [Resources](../Resources) | English and Indonesian strings |

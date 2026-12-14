@@ -1,4 +1,4 @@
-<p align="center"><img src="../Assets/Maccom.png" alt="Ikon Maccom" width="112"></p>
+<p align="center"><img src="../Resources/Assets/Maccom.png" alt="Ikon Maccom" width="112"></p>
 
 # Maccom untuk macOS
 
@@ -29,6 +29,6 @@ Panel progres otomatis muncul ketika proses cukup lama. Video menampilkan persen
 - File diproses di Mac. Atur izin Downloads, Documents, atau Desktop melalui **Akses folder**. Akses disk penuh tidak diperlukan.
 - Ikon Dock muncul saat pengaturan dibuka. Setelah pengaturan ditutup dan antrean serta dialog selesai, aplikasi utama keluar otomatis. Ekstensi Finder tetap tersedia.
 
-Jika menu hilang, pastikan hanya satu Maccom terpasang, ekstensi aktif, dan semua file yang dipilih [didukung](../Menu.swift). Coba file di folder pengguna lokal. Untuk lokasi lain gunakan **Pilih File…**.
+Jika menu hilang, pastikan hanya satu Maccom terpasang, ekstensi aktif, dan semua file yang dipilih [didukung](../Sources/Shared/Menu.swift). Coba file di folder pengguna lokal. Untuk lokasi lain gunakan **Pilih File…**.
 
 Kode Maccom memakai [GPL-3.0-only](../LICENSE). [Komponen media](../Vendor/SOURCES.md) memakai lisensinya masing-masing.

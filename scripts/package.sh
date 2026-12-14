@@ -1,6 +1,6 @@
 #!/bin/zsh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 stage=$(mktemp -d)
 mkdir -p dist
 app=${1:-Maccom.app}
@@ -15,7 +15,7 @@ for tool in ffmpeg ffprobe magick; do
     test -x "$app/Contents/Helpers/$tool"
 done
 ditto "$app" "$stage/Maccom.app"
-sed "1s/Apple silicon .* Intel/$label/" Install.txt > "$stage/Install.txt"
+sed "1s/Apple silicon .* Intel/$label/" docs/Install.txt > "$stage/Install.txt"
 cp -R Vendor/Licenses "$stage/"
 ln -s /Applications "$stage/Applications"
 name=Maccom-1.0.1-${variant}-preview

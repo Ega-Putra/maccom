@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assets/Maccom.png" width="124" alt="Maccom folded M icon">
+  <img src="Resources/Assets/Maccom.png" width="124" alt="Maccom folded M icon">
 </p>
 <h1 align="center">Maccom</h1>
 <p align="center"><strong>Compress PDFs, Office files, photos and videos right in Finder.</strong><br>
@@ -83,7 +83,7 @@ The Office examples contain a large embedded image. The PDF contains random pixe
 | RAW, PSD, icons, SVG | Supported camera previews become JPEG. Layered images and icons can become flattened PNG files. SVG becomes SVGZ. |
 | MP4, MOV, M4V, MKV, WebM, AVI | Keeps the container and re-encodes the main video and audio. Other supported containers such as WMV, FLV and MPEG become MP4. |
 
-See the [complete extension list](Menu.swift). Decoding also depends on the codec and file contents. Legacy DOC, XLS and PPT files are unsupported.
+See the [complete extension list](Sources/Shared/Menu.swift). Decoding also depends on the codec and file contents. Legacy DOC, XLS and PPT files are unsupported.
 
 Keep originals for digital signatures, print, forms, layered artwork, HDR and multi-track media. Re-encoding can change metadata, audio, transparency, subtitles or extra tracks. Maccom skips Office packages with XML signatures and does not execute embedded macros.
 

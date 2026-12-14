@@ -1,12 +1,12 @@
 #!/bin/zsh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 shasum -a 256 -c Vendor/checksums.sha256
 app=${BUILD_DIR:-.}/Maccom.app
 tmp=$(mktemp -d)
 ext=$app/Contents/PlugIns/MaccomFinder.appex
 mkdir -p $app/Contents/{MacOS,Resources} $ext/Contents/{MacOS,Resources}
-cp Assets/Maccom.icns $app/Contents/Resources/
+cp Resources/Assets/Maccom.icns $app/Contents/Resources/
 for lang in en id; do
     mkdir -p "$ext/Contents/Resources/$lang.lproj"
     cp -R Resources/$lang.lproj "$app/Contents/Resources/"
@@ -34,8 +34,8 @@ metadata $ext .finder MaccomFinder XPC! '<key>NSExtension</key><dict><key>NSExte
 export MACOSX_DEPLOYMENT_TARGET=14.0
 export CLANG_MODULE_CACHE_PATH=${CLANG_MODULE_CACHE_PATH:-"$tmp/modules"}
 for cpu in arm64 x86_64; do
-    swiftc -target $cpu-apple-macos14.0 -O -I "$(brew --prefix libarchive)/include" -import-objc-header Archive.h -larchive Office.swift Menu.swift Media.swift Compress.swift FolderAccess.swift CompressionProgress.swift Settings.swift main.swift -o "$tmp/Maccom-$cpu"
-    swiftc -target $cpu-apple-macos14.0 -O -application-extension -parse-as-library Menu.swift Finder.swift -Xlinker -e -Xlinker _NSExtensionMain -o "$tmp/Finder-$cpu"
+    swiftc -target $cpu-apple-macos14.0 -O -I "$(brew --prefix libarchive)/include" -import-objc-header Sources/Compression/Archive.h -larchive Sources/Compression/Office.swift Sources/Shared/Menu.swift Sources/Compression/Media.swift Sources/Compression/Compress.swift Sources/App/FolderAccess.swift Sources/App/CompressionProgress.swift Sources/App/Settings.swift Sources/App/main.swift -o "$tmp/Maccom-$cpu"
+    swiftc -target $cpu-apple-macos14.0 -O -application-extension -parse-as-library Sources/Shared/Menu.swift Sources/Finder/Finder.swift -Xlinker -e -Xlinker _NSExtensionMain -o "$tmp/Finder-$cpu"
 done
 lipo -create "$tmp"/Maccom-* -output "$app/Contents/MacOS/Maccom"
 lipo -create "$tmp"/Finder-* -output "$ext/Contents/MacOS/MaccomFinder"
@@ -50,6 +50,6 @@ for tool in ffmpeg ffprobe magick; do
     lipo "$binary" -verify_arch arm64 x86_64
     codesign "${sign[@]}" -i "local.maccom.pdf.$tool" "$binary"
 done
-codesign "${sign[@]}" --entitlements sandbox.plist $ext
+codesign "${sign[@]}" --entitlements Sources/Finder/sandbox.plist $ext
 codesign "${sign[@]}" $app
 codesign --verify --deep --strict $app

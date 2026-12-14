@@ -6,7 +6,7 @@ app="$temp/Media Test.app"
 mkdir -p "$app/Contents/MacOS"
 cp -R Maccom.app/Contents/Helpers "$app/Contents/"
 cp Maccom.app/Contents/Info.plist "$app/Contents/"
-swiftc -I "$(brew --prefix libarchive)/include" -import-objc-header Archive.h -larchive Office.swift Menu.swift Media.swift Compress.swift Tests/MediaTest.swift -o "$app/Contents/MacOS/Maccom"
+swiftc -I "$(brew --prefix libarchive)/include" -import-objc-header Sources/Compression/Archive.h -larchive Sources/Compression/Office.swift Sources/Shared/Menu.swift Sources/Compression/Media.swift Sources/Compression/Compress.swift Tests/MediaTest.swift -o "$app/Contents/MacOS/Maccom"
 export PATH="$app/Contents/Helpers:/usr/bin:/bin"
 cd "$temp"
 ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=400 -t 2 -c:v libx264 -crf 8 -c:a aac test.mp4
