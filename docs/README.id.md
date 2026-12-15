@@ -6,6 +6,11 @@ Kompres PDF, dokumen Office, gambar, dan video langsung dari Finder. File asli t
 
 [English](../README.md) · [Unduh versi 1.0.1](https://github.com/Ega-Putra/maccom/releases/tag/v1.0.1) · [Perbandingan ukuran](../README.md#compression-results) · [Panduan build](BUILD.md)
 
+<p align="center">
+  <a href="media/maccom-demo.mp4"><img src="images/maccom-demo.gif" width="800" alt="Kompresi contoh MP4 di Finder dengan preset High, dari 39,4 MB menjadi 690 KB"></a><br>
+  <a href="media/maccom-demo.mp4">Tonton demo 11 detik · MP4 · 1080p</a>
+</p>
+
 ## Instalasi
 
 1. Buka **Tentang Mac Ini** di menu Apple. Pilih DMG Apple Silicon untuk chip seri M atau Intel untuk prosesor Intel. Paket Universal bisa dipakai untuk keduanya. Butuh macOS 14 atau lebih baru.

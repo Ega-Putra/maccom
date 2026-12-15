@@ -14,7 +14,10 @@ Keep the original. Get a smaller copy beside it. Everything runs on your Mac.</p
 
 Select a presentation and a video together, right-click, and choose **Compress Files**. Maccom processes each file separately. A PDF stays a PDF, a presentation stays editable, and you can open the results without unpacking a ZIP.
 
-<p align="center"><img src="docs/images/settings.png" width="540" alt="Maccom settings showing Finder setup, Advanced mode, results, folder permissions and the file picker"></p>
+<p align="center">
+  <a href="docs/media/maccom-demo.mp4"><img src="docs/images/maccom-demo.gif" width="800" alt="Compressing a sample MP4 in Finder with the High preset, from 39.4 MB to 690 KB"></a><br>
+  <a href="docs/media/maccom-demo.mp4">Watch the 11-second demo · MP4 · 1080p</a>
+</p>
 
 ## Download
 
@@ -37,6 +40,8 @@ All three packages include the same features, FFmpeg, FFprobe and ImageMagick. N
 2. Click **Manage Extensions…** and enable **MaccomFinder** under Finder Extensions. You can also use **Choose Files…** without enabling the extension.
 3. In Finder, right-click a file in your home folder. Choose **Compress PDF**, **Compress JPG**, or the matching command for your selection.
 4. Look next to the original for `Report - Compressed.pdf`. If that name is taken, Maccom adds a number. If the result would be larger or the same size, it skips the copy.
+
+<p align="center"><img src="docs/images/settings.png" width="540" alt="Maccom settings showing Finder setup, Advanced mode, results, folder permissions and the file picker"></p>
 
 ### Pick a level
 
