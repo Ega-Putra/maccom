@@ -24,7 +24,7 @@
 " — No smaller version available. No copy saved." = " — ukuran tidak berkurang. Salinan tidak dibuat.";
 " — Access denied. Check permissions for " = " — Akses ditolak. Periksa izin ";
 " in Files & Folders → Maccom." = " di Files & Folders → Maccom.";
-"Choose images, videos, PDFs, or Office documents." = "Pilih gambar, video, PDF, atau dokumen Office.";
+"Choose images, videos, audio, PDFs, or Office documents." = "Pilih gambar, video, audio, PDF, atau dokumen Office.";
 "Show in Finder" = "Tampilkan di Finder";
 "Close" = "Tutup";
 "Saving copy…" = "Menyimpan salinan…";
@@ -51,7 +51,7 @@
 "File %d of %d" = "File %d dari %d";
 "This format requires %@." = "Format ini memerlukan %@.";
 "Damaged file, unsupported codec, or insufficient disk space (%@)." = "File rusak, codec tidak didukung, atau ruang disk tidak cukup (%@).";
-"Images, videos, PDFs, and Office documents." = "Gambar, video, PDF, dan dokumen Office.";
+"Images, videos, audio, PDFs, and Office documents." = "Gambar, video, audio, PDF, dan dokumen Office.";
 "Right-click a file in Finder and choose Compress." = "Klik kanan file di Finder lalu pilih Kompres.";
 "Enable MaccomFinder in Finder Extensions or use Choose Files below." = "Aktifkan MaccomFinder di Ekstensi Finder atau gunakan Pilih File di bawah.";
 "Low" = "Rendah";
@@ -64,3 +64,7 @@
 "Quit Maccom" = "Keluar dari Maccom";
 "Close Window" = "Tutup Jendela";
 "About Maccom" = "Tentang Maccom";
+"Compress Audio" = "Kompres Audio";
+"Compressing audio…" = "Mengompresi audio…";
+"Checking audio…" = "Memeriksa audio…";
+"Choose a file with a single audio track." = "Pilih file dengan satu trek audio.";

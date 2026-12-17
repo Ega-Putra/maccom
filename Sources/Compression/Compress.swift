@@ -45,7 +45,7 @@ struct Compression {
 
     static func run(_ url: URL, level: Level? = nil, progress: @escaping ProgressHandler = { _, _ in }) throws -> Compression {
         let ext = url.pathExtension.lowercased()
-        if Documents.images.contains(ext) || Documents.videos.contains(ext) {
+        if Documents.images.contains(ext) || Documents.videos.contains(ext) || Documents.audio.contains(ext) {
             return try Media.compress(url, level: level ?? .medium, progress: progress)
         }
         let (original, data) = try encode(url, level: level)

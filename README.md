@@ -2,7 +2,7 @@
   <img src="Resources/Assets/Maccom.png" width="124" alt="Maccom folded M icon">
 </p>
 <h1 align="center">Maccom</h1>
-<p align="center"><strong>Compress PDFs, Office files, photos and videos right in Finder.</strong><br>
+<p align="center"><strong>Compress PDFs, Office files, photos, music and videos right in Finder.</strong><br>
 Keep the original. Get a smaller copy beside it. Everything runs on your Mac.</p>
 <p align="center">
   <a href="https://github.com/Ega-Putra/maccom/releases/tag/v1.0.1"><img alt="Download 1.0.1 preview" src="https://img.shields.io/badge/download-1.0.1%20preview-0969DA?style=flat-square"></a>
@@ -20,6 +20,8 @@ Select a presentation and a video together, right-click, and choose **Compress F
 </p>
 
 ## Download
+
+**Music compression is available on the main branch.** [Build from source](docs/BUILD.md) to try it. The v1.0.1 installers below predate audio support.
 
 Choose one installer for **macOS Sonoma 14 or later**. Check **Apple menu → About This Mac** if you're unsure.
 
@@ -57,7 +59,21 @@ Pixel values are long-edge limits. High applies more compression and can soften 
 
 <p align="center"><img src="docs/images/progress.png" width="400" alt="Maccom compressing Coastline.mp4 at 48 percent"></p>
 
-The progress panel appears for longer jobs. Video progress uses the processed duration when available. Other jobs show the current stage and file number. Turn off **Show results after compression** for quiet batches. Errors still appear.
+The progress panel appears for longer jobs. Audio and video progress use the processed duration when available. Other jobs show the current stage and file number. Turn off **Show results after compression** for quiet batches. Errors still appear.
+
+### Compress music
+
+Right-click a song and choose **Compress MP3** (or the matching extension). Select several audio formats together for **Compress Audio**. **Choose Files…** works too. Enable **Advanced mode** to pick a level.
+
+| Level | Stereo target | Mono target |
+| --- | ---: | ---: |
+| Low | 256 kbps | 128 kbps |
+| Medium (one click) | 160 kbps | 80 kbps |
+| High | 96 kbps | 48 kbps |
+
+Maccom creates a smaller, lossy listening copy beside your original. For example, `Concert.wav` becomes `Concert - Compressed.m4a`. Actual bitrates depend on the encoder. A file that is already small may be skipped.
+
+Use a single audio track. Surround sound is mixed down to stereo. Tags, artwork and chapters may change or be omitted. Protected files and unsupported codecs can fail.
 
 ## Compression results
 
@@ -72,6 +88,7 @@ One run on Apple Silicon with generated test files. Sizes use decimal KB and MB.
 | JPEG | 768 KB | 163 KB | 91 KB | 50 KB | **88.2%** |
 | Transparent PNG | 1.11 MB | Skipped | 198 KB | 179 KB | **82.1%** |
 | Animated GIF | 127 KB | 87 KB | 67 KB | 52 KB | **47.1%** |
+| Stereo WAV → M4A · 5 seconds | 960 KB | 161 KB | 102 KB | 62 KB | **89.4%** |
 | MP4 with audio | 1.72 MB | 883 KB | 565 KB | 259 KB | **67.2%** |
 
 The Office examples contain a large embedded image. The PDF contains random pixels and selectable text. These files give compression plenty of room to work. A **9,344-byte text-only PDF** did not shrink in one-click mode, so Maccom left it alone. Already optimized photos and videos may see little improvement.
@@ -86,6 +103,8 @@ The Office examples contain a large embedded image. The PDF contains random pixe
 | Word, Excel, PowerPoint | Repackages modern Office files and optimizes embedded JPEG and PNG images. Supports DOCX, XLSX, XLSB, PPTX and related templates, slideshows and macro-enabled variants. |
 | JPEG, PNG, WebP, GIF, APNG, HEIC, AVIF, TIFF | Keeps the format where supported. May resize images or reduce palette and quality. |
 | RAW, PSD, icons, SVG | Supported camera previews become JPEG. Layered images and icons can become flattened PNG files. SVG becomes SVGZ. |
+| MP3, AAC, M4A, M4B, OGG, OGA, Opus | Keeps the extension. M4A and M4B use AAC, OGG and OGA use Vorbis. |
+| WAV, FLAC, AIFF, CAF, WMA, ALAC, APE, AMR, WavPack and other supported audio | Saves an AAC-encoded M4A copy. |
 | MP4, MOV, M4V, MKV, WebM, AVI | Keeps the container and re-encodes the main video and audio. Other supported containers such as WMV, FLV and MPEG become MP4. |
 
 See the [complete extension list](Sources/Shared/Menu.swift). Decoding also depends on the codec and file contents. Legacy DOC, XLS and PPT files are unsupported.

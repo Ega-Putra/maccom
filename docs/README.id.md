@@ -2,7 +2,7 @@
 
 # Maccom untuk macOS
 
-Kompres PDF, dokumen Office, gambar, dan video langsung dari Finder. File asli tetap di tempatnya. Maccom hanya menyimpan salinan jika ukurannya lebih kecil.
+Kompres PDF, dokumen Office, gambar, musik, dan video langsung dari Finder. File asli tetap di tempatnya. Maccom hanya menyimpan salinan jika ukurannya lebih kecil.
 
 [English](../README.md) · [Unduh versi 1.0.1](https://github.com/Ega-Putra/maccom/releases/tag/v1.0.1) · [Perbandingan ukuran](../README.md#compression-results) · [Panduan build](BUILD.md)
 
@@ -12,6 +12,8 @@ Kompres PDF, dokumen Office, gambar, dan video langsung dari Finder. File asli t
 </p>
 
 ## Instalasi
+
+**Kompresi musik tersedia di cabang main.** Ikuti [panduan build](BUILD.md) untuk mencobanya. Installer v1.0.1 dirilis sebelum fitur audio tersedia.
 
 1. Buka **Tentang Mac Ini** di menu Apple. Pilih DMG Apple Silicon untuk chip seri M atau Intel untuk prosesor Intel. Paket Universal bisa dipakai untuk keduanya. Butuh macOS 14 atau lebih baru.
 2. Buka DMG dan seret Maccom ke folder Aplikasi. Keluarkan DMG lalu buka Maccom dari Aplikasi.
@@ -25,7 +27,17 @@ Klik kanan file di Finder lalu pilih **Kompres PDF** atau perintah sesuai jenis 
 
 Aktifkan **Mode lanjutan** untuk memilih Rendah, Sedang, atau Tinggi. Rendah mempertahankan lebih banyak detail. Tinggi bisa mengurangi ketajaman gambar. Untuk penggunaan sekali klik, PDF dioptimalkan untuk layar, sedangkan file lain memakai Sedang.
 
-Panel progres otomatis muncul ketika proses cukup lama. Video menampilkan persentase jika durasinya tersedia. Nonaktifkan **Tampilkan dialog setelah kompresi** bila ingin bekerja tanpa dialog hasil. Pesan kesalahan tetap muncul.
+### Kompres musik
+
+Klik kanan lagu dan pilih **Kompres MP3** atau perintah sesuai ekstensi. Pilih beberapa format audio sekaligus untuk memunculkan **Kompres Audio**. Kamu juga bisa memakai **Pilih File…**.
+
+Aktifkan **Mode lanjutan** untuk memilih target bitrate stereo **Rendah 256 kbps**, **Sedang 160 kbps** (default), atau **Tinggi 96 kbps**. Target mono masing-masing 128, 80, dan 48 kbps. Bitrate aktual bergantung pada encoder.
+
+MP3, AAC, M4A, M4B, OGG, OGA, dan Opus mempertahankan ekstensi. WAV, FLAC, AIFF, CAF, WMA, dan format lain yang didukung menghasilkan M4A dengan codec AAC. Misalnya, `Konser.wav` menghasilkan `Konser - Dikompres.m4a`.
+
+Gunakan file dengan satu trek audio. Kompresi mengurangi sebagian detail suara dan mengubah audio multikanal menjadi stereo. Tag, sampul album, atau bab bisa berubah atau hilang. File berproteksi dan codec tertentu bisa gagal diproses.
+
+Panel progres otomatis muncul ketika proses cukup lama. Audio dan video menampilkan persentase jika durasinya tersedia. Nonaktifkan **Tampilkan dialog setelah kompresi** bila ingin bekerja tanpa dialog hasil. Pesan kesalahan tetap muncul.
 
 ## Format dan privasi
 

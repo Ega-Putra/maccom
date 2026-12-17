@@ -26,7 +26,14 @@ struct Media {
         try fm.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         defer { try? fm.removeItem(at: folder) }
         let job = Media(progress: progress, level: level, folder: folder, source: url)
-        let out = try Documents.videos.contains(job.ext) ? job.video() : job.image()
+        let out: URL
+        if Documents.audio.contains(job.ext) {
+            out = try job.audio()
+        } else if Documents.videos.contains(job.ext) {
+            out = try job.video()
+        } else {
+            out = try job.image()
+        }
         let size = try out.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         let suffix = out.pathExtension == job.ext ? url.pathExtension : out.pathExtension
         if size < original { progress(L("Saving copy…"), nil) }
@@ -70,7 +77,7 @@ struct Media {
                     let percent = Int(value * 100)
                     if percent > last {
                         last = percent
-                        progress(L("Compressing video…"), value)
+                        progress(Documents.audio.contains(ext) ? L("Compressing audio…") : L("Compressing video…"), value)
                     }
                 }
             }
@@ -146,17 +153,70 @@ struct Media {
     }
 
     struct Probe: Decodable {
-        struct Stream: Decodable { let codec_type: String?; let color_transfer: String? }
+        struct Stream: Decodable {
+            struct Disposition: Decodable { let attached_pic: Int? }
+            let codec_type: String?
+            let color_transfer: String?
+            let channels: Int?
+            let disposition: Disposition?
+        }
         struct Format: Decodable { let duration: String? }
         let streams: [Stream]
         let format: Format
         func count(_ type: String) -> Int { streams.filter { $0.codec_type == type }.count }
     }
-    let restrictions = ["-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,avi,asf,mpeg,mpegvideo,mpegts,flv,ogg,mxf,dv,rm,h264,hevc,av1,ivf"]
+    var restrictions: [String] {
+        let formats = Documents.audio.contains(ext)
+            ? "mov,mp3,aac,wav,w64,aiff,caf,au,flac,ogg,matroska,asf,ape,wv,tta,mpc,mpc8,tak,shn,dsf,iff,amr,ac3,eac3,dts,truehd,mlp,rm,voc,gsm,ast,oma,nistsphere,qcp,rso,sbc,loas"
+            : "mov,matroska,webm,avi,asf,mpeg,mpegvideo,mpegts,flv,ogg,mxf,dv,rm,h264,hevc,av1,ivf"
+        return ["-protocol_whitelist", "file", "-format_whitelist", formats]
+    }
     func probe(_ url: URL) throws -> Probe {
-        let data = try run("ffprobe", ["-v","error"] + restrictions + ["-show_entries","stream=codec_type,color_transfer:format=duration","-of","json",url.path])
+        let data = try run("ffprobe", ["-v","error"] + restrictions + ["-show_entries","stream=codec_type,color_transfer,channels:stream_disposition=attached_pic:format=duration","-of","json",url.path])
         return try JSONDecoder().decode(Probe.self,from:data)
     }
+    func audio() throws -> URL {
+        progress(L("Compressing audio…"), nil)
+        let before = try probe(source)
+        guard before.count("audio") == 1,
+              let stream = before.streams.first(where: { $0.codec_type == "audio" }),
+              !before.streams.contains(where: { $0.codec_type == "video" && $0.disposition?.attached_pic != 1 })
+        else { throw Failure(L("Choose a file with a single audio track.")) }
+
+        let codec: String
+        let target: String
+        switch ext {
+        case "mp3": (target, codec) = ("mp3", "libmp3lame")
+        case "ogg", "oga": (target, codec) = (ext, "libvorbis")
+        case "opus": (target, codec) = ("opus", "libopus")
+        case "aac": (target, codec) = ("aac", "aac")
+        case "m4b": (target, codec) = ("m4b", "aac")
+        default: (target, codec) = ("m4a", "aac")
+        }
+        let output = folder.appendingPathComponent("music." + target)
+        let stereoRate = level == .low ? 256 : level == .medium ? 160 : 96
+        let channels = stream.channels == 1 ? 1 : 2
+        let bitrate = String(stereoRate * channels / 2) + "k"
+        let duration = before.format.duration.flatMap(Double.init)
+        var args = ["-nostdin", "-v", "error", "-xerror", "-progress", "pipe:1", "-nostats"]
+        args += restrictions + ["-i", source.path, "-map", "0:a:0", "-map_metadata", "0"]
+        args += ["-c:a", codec, "-b:a", bitrate, "-ac", String(channels)]
+        if codec == "libvorbis" || codec == "libopus" { args += ["-ar", "48000"] }
+        if ["mp3", "m4a", "m4b"].contains(target), before.count("video") > 0 {
+            args += ["-map", "0:v:0", "-c:v", "copy", "-disposition:v:0", "attached_pic"]
+        }
+        if target == "m4b" { args += ["-f", "ipod"] }
+        try run("ffmpeg", args + [output.path], duration: duration)
+        progress(L("Checking audio…"), nil)
+        let after = try probe(output)
+        guard after.count("audio") == 1, let seconds = after.format.duration.flatMap(Double.init),
+              seconds.isFinite, seconds > 0 else { throw Failure(L("The video or audio is incomplete.")) }
+        if let duration, abs(seconds - duration) > max(0.5, duration * 0.02) {
+            throw Failure(L("The output duration differs from the original."))
+        }
+        return output
+    }
+
     func video() throws -> URL {
         let input = try FileHandle(forReadingFrom: source)
         try input.close()

@@ -24,7 +24,7 @@
 " — No smaller version available. No copy saved." = " — No smaller version available. No copy saved.";
 " — Access denied. Check permissions for " = " — Access denied. Check permissions for ";
 " in Files & Folders → Maccom." = " in Files & Folders → Maccom.";
-"Choose images, videos, PDFs, or Office documents." = "Choose images, videos, PDFs, or Office documents.";
+"Choose images, videos, audio, PDFs, or Office documents." = "Choose images, videos, audio, PDFs, or Office documents.";
 "Show in Finder" = "Show in Finder";
 "Close" = "Close";
 "Saving copy…" = "Saving copy…";
@@ -51,7 +51,7 @@
 "File %d of %d" = "File %d of %d";
 "This format requires %@." = "This format requires %@.";
 "Damaged file, unsupported codec, or insufficient disk space (%@)." = "Damaged file, unsupported codec, or insufficient disk space (%@).";
-"Images, videos, PDFs, and Office documents." = "Images, videos, PDFs, and Office documents.";
+"Images, videos, audio, PDFs, and Office documents." = "Images, videos, audio, PDFs, and Office documents.";
 "Right-click a file in Finder and choose Compress." = "Right-click a file in Finder and choose Compress.";
 "Enable MaccomFinder in Finder Extensions or use Choose Files below." = "Enable MaccomFinder in Finder Extensions or use Choose Files below.";
 "Low" = "Low";
@@ -64,3 +64,7 @@
 "Quit Maccom" = "Quit Maccom";
 "Close Window" = "Close Window";
 "About Maccom" = "About Maccom";
+"Compress Audio" = "Compress Audio";
+"Compressing audio…" = "Compressing audio…";
+"Checking audio…" = "Checking audio…";
+"Choose a file with a single audio track." = "Choose a file with a single audio track.";

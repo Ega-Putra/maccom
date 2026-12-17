@@ -14,7 +14,7 @@ struct MaccomSettings: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Maccom").font(.title.bold())
-                    Text(L("Images, videos, PDFs, and Office documents."))
+                    Text(L("Images, videos, audio, PDFs, and Office documents."))
                         .foregroundStyle(.secondary)
                 }
             }

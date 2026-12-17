@@ -142,7 +142,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 NSApp.activate(ignoringOtherApps: true)
                 let alert = NSAlert()
                 alert.messageText = Documents.title(files)
-                alert.informativeText = reports.isEmpty ? L("Choose images, videos, PDFs, or Office documents.") : reports.joined(separator: "\n\n")
+                alert.informativeText = reports.isEmpty ? L("Choose images, videos, audio, PDFs, or Office documents.") : reports.joined(separator: "\n\n")
                 if !saved.isEmpty { alert.addButton(withTitle: L("Show in Finder")) }
                 for folder in denied { AccessState.shared.statuses[folder] = L("Access denied") }
                 if !denied.isEmpty { alert.addButton(withTitle: L("Open Settings…")) }
