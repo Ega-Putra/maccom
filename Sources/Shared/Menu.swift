@@ -5,6 +5,7 @@ struct PDFMenu: Codable {
     static let choices = ["Low", "Medium", "High"]
     let choice: String?
     let files: [URL]
+    var target: String?
 }
 
 enum Documents {
@@ -24,6 +25,19 @@ enum Documents {
         "ast", "oma", "aa3", "sph", "nist", "qcp", "rso", "sbc", "loas", "latm"
     ]
     static let formats = images + videos + audio + ["pdf"] + groups.values.flatMap { $0 }
+    static let imageTargets = ["jpg", "jpeg", "png", "webp", "heic", "avif", "gif", "tiff", "bmp", "jp2", "qoi"]
+    static let videoTargets = ["mp4", "mov", "m4v", "mkv", "webm", "avi"]
+    static let audioTargets = ["mp3", "m4a", "aac", "wav", "flac", "aiff", "ogg", "opus", "caf", "wma"]
+
+    static func targets(for files: [URL]) -> [String] {
+        guard !files.isEmpty, files.allSatisfy(supports) else { return [] }
+        let types = Set(files.map { $0.pathExtension.lowercased() })
+        for (inputs, outputs) in [(images, imageTargets), (videos, videoTargets), (audio, audioTargets)] {
+            if types.isSubset(of: inputs) { return outputs.filter { !types.contains($0) } }
+        }
+        return []
+    }
+
     static func supports(_ file: URL) -> Bool {
         file.isFileURL && !file.hasDirectoryPath && !file.lastPathComponent.hasPrefix("~$")
             && formats.contains(file.pathExtension.lowercased())

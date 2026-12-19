@@ -58,13 +58,14 @@ struct Compression {
         }
     }
 
-    static func save(_ url: URL, ext: String, original: Int, count: Int, write: (URL) throws -> Void) throws -> Compression {
+    static func save(_ url: URL, ext: String, original: Int, count: Int, converting: Bool = false, write: (URL) throws -> Void) throws -> Compression {
         guard count > 0 else { throw CocoaError(.fileWriteUnknown) }
-        guard count < original else { return Compression(output: nil, original: original, saved: 0) }
+        guard converting || count < original else { return Compression(output: nil, original: original, saved: 0) }
         let stem = url.deletingPathExtension().lastPathComponent
+        let label = converting ? L("Converted") : L("Compressed")
         for index in 1...999 {
             let suffix = index == 1 ? "" : " \(index)"
-            let out = url.deletingLastPathComponent().appendingPathComponent("\(stem) - \(L("Compressed"))\(suffix).\(ext)")
+            let out = url.deletingLastPathComponent().appendingPathComponent("\(stem) - \(label)\(suffix).\(ext)")
             do {
                 try write(out)
                 return Compression(output: out, original: original, saved: original - count)

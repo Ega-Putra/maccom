@@ -39,11 +39,12 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return true
     }
     private lazy var settings: NSWindow = {
-        let view = MaccomSettings { [weak self] in
+        let view = MaccomSettings { [weak self] converting in
             let panel = NSOpenPanel()
-            panel.allowedContentTypes = Documents.formats.compactMap { UTType(filenameExtension: $0) }
+            let formats = converting ? Documents.images + Documents.videos + Documents.audio : Documents.formats
+            panel.allowedContentTypes = formats.compactMap { UTType(filenameExtension: $0) }
             panel.allowsMultipleSelection = true
-            let advanced = UserDefaults.standard.bool(forKey: PDFMenu.advancedKey)
+            let advanced = !converting && UserDefaults.standard.bool(forKey: PDFMenu.advancedKey)
             let picker = NSPopUpButton(frame: .zero, pullsDown: false)
             if advanced {
                 picker.addItems(withTitles: PDFMenu.choices.map(L))
@@ -54,7 +55,25 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 row.frame.size = row.fittingSize
                 panel.accessoryView = row
             }
-            if panel.runModal() == .OK {
+            guard panel.runModal() == .OK else { return }
+            if converting {
+                let targets = Documents.targets(for: panel.urls)
+                let alert = NSAlert()
+                guard !targets.isEmpty else {
+                    alert.messageText = L("Choose images, videos or audio from one category.")
+                    alert.runModal()
+                    return
+                }
+                alert.messageText = L("Convert To")
+                picker.addItems(withTitles: targets.map { $0.uppercased() })
+                picker.sizeToFit()
+                alert.accessoryView = picker
+                alert.addButton(withTitle: L("Convert"))
+                alert.addButton(withTitle: L("Cancel"))
+                if alert.runModal() == .alertFirstButtonReturn {
+                    self?.process(panel.urls, target: targets[picker.indexOfSelectedItem])
+                }
+            } else {
                 let level = advanced ? Level(rawValue: PDFMenu.choices[picker.indexOfSelectedItem]) : nil
                 self?.process(panel.urls, level: level)
             }
@@ -94,14 +113,15 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 let files = request.files.filter(Documents.supports)
                 let level = request.choice.flatMap(Level.init(rawValue:))
                 guard request.choice == nil || level != nil else { continue }
-                process(files, level: level)
+                if let target = request.target, !Documents.targets(for: files).contains(target) { continue }
+                process(files, level: level, target: request.target)
             } catch { NSAlert(error: error).runModal() }
         }
         let documents = urls.filter(Documents.supports)
         if !documents.isEmpty { process(documents) }
     }
 
-    func process(_ files: [URL], level: Level? = nil) {
+    func process(_ files: [URL], level: Level? = nil, target: String? = nil) {
         pendingBatches += 1
         queue.async {
             var outputs = [URL]()
@@ -109,11 +129,17 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
             var blocked = Set<ProtectedFolder>()
             let supported = files.filter(Documents.supports)
             let reports = supported.enumerated().map { index, file in
-                DispatchQueue.main.async { self.progress.begin(file, index: index, total: supported.count) }
+                DispatchQueue.main.async { self.progress.begin(file, index: index, total: supported.count, converting: target != nil) }
                 return autoreleasepool { () -> String in
                     do {
-                        let result = try Compression.run(file, level: level) { stage, value in
+                        let update: ProgressHandler = { stage, value in
                             DispatchQueue.main.async { self.progress.update(stage, value) }
+                        }
+                        let result: Compression
+                        if let target {
+                            result = try Media.compress(file, level: .low, target: target, progress: update)
+                        } else {
+                            result = try Compression.run(file, level: level, progress: update)
                         }
                         guard let out = result.output else { return file.lastPathComponent + L(" — No smaller version available. No copy saved.") }
                         outputs.append(out)
@@ -141,7 +167,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 guard requiresAttention || UserDefaults.standard.bool(forKey: MaccomSettings.dialogKey) else { return }
                 NSApp.activate(ignoringOtherApps: true)
                 let alert = NSAlert()
-                alert.messageText = Documents.title(files)
+                alert.messageText = target.map { L("Convert To") + " " + $0.uppercased() } ?? Documents.title(files)
                 alert.informativeText = reports.isEmpty ? L("Choose images, videos, audio, PDFs, or Office documents.") : reports.joined(separator: "\n\n")
                 if !saved.isEmpty { alert.addButton(withTitle: L("Show in Finder")) }
                 for folder in denied { AccessState.shared.statuses[folder] = L("Access denied") }

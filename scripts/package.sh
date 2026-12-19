@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
 mkdir -p dist
 app=${1:-Maccom.app}
 zsh Tests/check-bundle.sh "$app"

@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 shasum -a 256 -c Vendor/checksums.sha256
 app=${BUILD_DIR:-.}/Maccom.app
 tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
 ext=$app/Contents/PlugIns/MaccomFinder.appex
 mkdir -p $app/Contents/{MacOS,Resources} $ext/Contents/{MacOS,Resources}
 cp Resources/Assets/Maccom.icns $app/Contents/Resources/

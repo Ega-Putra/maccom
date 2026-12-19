@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
 icons="$tmp/Maccom.iconset"
 mkdir -p "$icons"
 for size in 16 32 128 256 512; do

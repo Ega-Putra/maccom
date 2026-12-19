@@ -6,7 +6,7 @@ struct MaccomSettings: View {
     @AppStorage(MaccomSettings.dialogKey) private var showDialog = true
     @AppStorage(PDFMenu.advancedKey) private var advanced = false
     @State private var enabled = FIFinderSyncController.isExtensionEnabled
-    let selectFiles: () -> Void
+    let selectFiles: (Bool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -43,7 +43,7 @@ struct MaccomSettings: View {
                 Divider().padding(.leading, 16)
                 Toggle(isOn: $showDialog) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(L("Show results after compression")).fontWeight(.medium)
+                        Text(L("Show results after processing")).fontWeight(.medium)
                         Text(L("Compare file sizes and reveal the copy in Finder."))
                             .font(.callout).foregroundStyle(.secondary)
                     }
@@ -60,10 +60,13 @@ struct MaccomSettings: View {
                 Label(L("Folder access"), systemImage: "folder.badge.gearshape").fontWeight(.medium)
             }
             HStack(spacing: 20) {
-                Text(L("Only smaller copies are saved next to the original. Media quality and format may change."))
+                Text(L("Copies are saved beside the original. Compression skips larger files."))
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Button(L("Choose Files…"), action: selectFiles).buttonStyle(.borderedProminent)
+                VStack {
+                    Button(L("Choose Files…")) { selectFiles(false) }.buttonStyle(.borderedProminent)
+                    Button(L("Convert Files…")) { selectFiles(true) }
+                }
             }
         }
         .padding(24).frame(width: 540)

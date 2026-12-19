@@ -13,7 +13,7 @@ Kompres PDF, dokumen Office, gambar, musik, dan video langsung dari Finder. File
 
 ## Instalasi
 
-**Kompresi musik tersedia di cabang main.** Ikuti [panduan build](BUILD.md) untuk mencobanya. Installer v1.0.1 dirilis sebelum fitur audio tersedia.
+**Kompresi musik dan konversi format tersedia di cabang main.** Ikuti [panduan build](BUILD.md) untuk mencobanya. Installer v1.0.1 dirilis sebelum kedua fitur ini tersedia.
 
 1. Buka **Tentang Mac Ini** di menu Apple. Pilih DMG Apple Silicon untuk chip seri M atau Intel untuk prosesor Intel. Paket Universal bisa dipakai untuk keduanya. Butuh macOS 14 atau lebih baru.
 2. Buka DMG dan seret Maccom ke folder Aplikasi. Keluarkan DMG lalu buka Maccom dari Aplikasi.
@@ -27,6 +27,16 @@ Klik kanan file di Finder lalu pilih **Kompres PDF** atau perintah sesuai jenis 
 
 Aktifkan **Mode lanjutan** untuk memilih Rendah, Sedang, atau Tinggi. Rendah mempertahankan lebih banyak detail. Tinggi bisa mengurangi ketajaman gambar. Untuk penggunaan sekali klik, PDF dioptimalkan untuk layar, sedangkan file lain memakai Sedang.
 
+### Konversi format
+
+Klik kanan file di Finder, buka **Konversi ke** di bawah **Kompres**, lalu pilih format tujuan. Di aplikasi, pilih **Konversi File…**. Untuk konversi sekaligus, pilih file dari satu kategori. Format yang sudah dipakai salah satu file akan disembunyikan.
+
+- Gambar bisa dikonversi ke JPG, JPEG, PNG, WebP, HEIC, AVIF, GIF, TIFF, BMP, JP2, atau QOI.
+- Video bisa dikonversi ke MP4, MOV, M4V, MKV, WebM, atau AVI.
+- Audio bisa dikonversi ke MP3, M4A, AAC, WAV, FLAC, AIFF, OGG, Opus, CAF, atau WMA.
+
+Maccom menyimpan salinan seperti `Foto - Dikonversi.jpg` meskipun ukurannya bertambah. Bagian transparan menjadi putih pada JPEG. Untuk animasi, pilih GIF atau WebP. Konversi video menyertakan video utama dan trek audio tanpa subtitel. Hasil bergantung pada codec sumber.
+
 ### Kompres musik
 
 Klik kanan lagu dan pilih **Kompres MP3** atau perintah sesuai ekstensi. Pilih beberapa format audio sekaligus untuk memunculkan **Kompres Audio**. Kamu juga bisa memakai **Pilih File…**.
@@ -37,7 +47,7 @@ MP3, AAC, M4A, M4B, OGG, OGA, dan Opus mempertahankan ekstensi. WAV, FLAC, AIFF,
 
 Gunakan file dengan satu trek audio. Kompresi mengurangi sebagian detail suara dan mengubah audio multikanal menjadi stereo. Tag, sampul album, atau bab bisa berubah atau hilang. File berproteksi dan codec tertentu bisa gagal diproses.
 
-Panel progres otomatis muncul ketika proses cukup lama. Audio dan video menampilkan persentase jika durasinya tersedia. Nonaktifkan **Tampilkan dialog setelah kompresi** bila ingin bekerja tanpa dialog hasil. Pesan kesalahan tetap muncul.
+Panel progres otomatis muncul ketika proses cukup lama. Audio dan video menampilkan persentase jika durasinya tersedia. Nonaktifkan **Tampilkan dialog setelah pemrosesan** bila ingin bekerja tanpa dialog hasil. Pesan kesalahan tetap muncul.
 
 ## Format dan privasi
 

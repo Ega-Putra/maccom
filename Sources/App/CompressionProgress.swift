@@ -23,11 +23,11 @@ final class CompressionProgress: ObservableObject {
         return panel
     }()
 
-    func begin(_ file: URL, index: Int, total: Int) {
+    func begin(_ file: URL, index: Int, total: Int, converting: Bool = false) {
         self.total = total
         completed = index
         filename = file.lastPathComponent
-        status = L("Compressing…")
+        status = converting ? L("Converting…") : L("Compressing…")
         fraction = nil
         if index == 0 {
             let start = Date()

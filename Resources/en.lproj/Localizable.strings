@@ -1,12 +1,12 @@
 "Advanced mode" = "Advanced mode";
 "Choose Low, Medium, or High in Finder or the file picker." = "Choose Low, Medium, or High in Finder or the file picker.";
-"Show results after compression" = "Show results after compression";
+"Show results after processing" = "Show results after processing";
 "Compare file sizes and reveal the copy in Finder." = "Compare file sizes and reveal the copy in Finder.";
 "Finder extension" = "Finder extension";
 "Enabled" = "Enabled";
 "Off" = "Off";
 "Manage Extensions…" = "Manage Extensions…";
-"Only smaller copies are saved next to the original. Media quality and format may change." = "Only smaller copies are saved next to the original. Media quality and format may change.";
+"Copies are saved beside the original. Compression skips larger files." = "Copies are saved beside the original. Compression skips larger files.";
 "Choose Files…" = "Choose Files…";
 "Checking…" = "Checking…";
 "Readable" = "Readable";
@@ -68,3 +68,12 @@
 "Compressing audio…" = "Compressing audio…";
 "Checking audio…" = "Checking audio…";
 "Choose a file with a single audio track." = "Choose a file with a single audio track.";
+"Convert To" = "Convert To";
+"Convert Files…" = "Convert Files…";
+"Converted" = "Converted";
+"Convert" = "Convert";
+"Cancel" = "Cancel";
+"Converting…" = "Converting…";
+"Unsupported conversion." = "Unsupported conversion.";
+"Choose GIF, WebP or TIFF for multiple frames." = "Choose GIF, WebP or TIFF for multiple frames.";
+"Choose images, videos or audio from one category." = "Choose images, videos or audio from one category.";

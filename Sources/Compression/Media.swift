@@ -12,11 +12,16 @@ struct Media {
     let level: Level
     let folder: URL
     let source: URL
+    var targetFormat: String?
     var ext: String { source.pathExtension.lowercased() }
     var imageSize: Int { level == .low ? 3840 : level == .medium ? 2560 : 1600 }
     var quality: Int { level == .low ? 88 : level == .medium ? 74 : 52 }
 
-    static func compress(_ url: URL, level: Level, progress: @escaping ProgressHandler) throws -> Compression {
+    static func compress(_ url: URL, level: Level, target: String? = nil, progress: @escaping ProgressHandler) throws -> Compression {
+        if let target {
+            guard Documents.targets(for: [url]).contains(target) else { throw Failure(L("Unsupported conversion.")) }
+            progress(L("Converting…"), nil)
+        }
         let fm = FileManager.default
         let info = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard info.isRegularFile == true, let original = info.fileSize, original > 0 else {
@@ -25,19 +30,19 @@ struct Media {
         let folder = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try fm.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         defer { try? fm.removeItem(at: folder) }
-        let job = Media(progress: progress, level: level, folder: folder, source: url)
+        let job = Media(progress: progress, level: level, folder: folder, source: url, targetFormat: target)
         let out: URL
         if Documents.audio.contains(job.ext) {
             out = try job.audio()
         } else if Documents.videos.contains(job.ext) {
             out = try job.video()
         } else {
-            out = try job.image()
+            out = try target.map { try job.convertImage(to: $0) } ?? job.image()
         }
         let size = try out.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         let suffix = out.pathExtension == job.ext ? url.pathExtension : out.pathExtension
-        if size < original { progress(L("Saving copy…"), nil) }
-        return try Compression.save(url, ext: suffix, original: original, count: size) {
+        if target != nil || size < original { progress(L("Saving copy…"), nil) }
+        return try Compression.save(url, ext: suffix, original: original, count: size, converting: target != nil) {
             try fm.copyItem(at: out, to: $0)
         }
     }
@@ -77,7 +82,8 @@ struct Media {
                     let percent = Int(value * 100)
                     if percent > last {
                         last = percent
-                        progress(Documents.audio.contains(ext) ? L("Compressing audio…") : L("Compressing video…"), value)
+                        let stage = Documents.audio.contains(ext) ? L("Compressing audio…") : L("Compressing video…")
+                        progress(targetFormat == nil ? stage : L("Converting…"), value)
                     }
                 }
             }
@@ -86,6 +92,48 @@ struct Media {
         }
         task.waitUntilExit()
         guard task.terminationStatus == 0 else { throw Failure(String(format: L("Damaged file, unsupported codec, or insufficient disk space (%@)."), tool)) }
+        return output
+    }
+
+    func convertImage(to target: String) throws -> URL {
+        let output = folder.appendingPathComponent("converted." + target)
+        let aliases = ["jpg":"jpeg", "jpe":"jpeg", "jfif":"jpeg", "heif":"heic", "tif":"tiff", "jpf":"jp2"]
+        let inputCoder = aliases[ext] ?? ext
+        let coder = aliases[target] ?? target
+        let native = CGImageSourceCreateWithURL(source as CFURL, nil)
+        if inputCoder == coder, let native, CGImageSourceGetCount(native) > 0 {
+            try FileManager.default.copyItem(at: source, to: output)
+            return output
+        }
+        var input = source
+        var decoder = inputCoder
+        if ["dng","cr2","cr3","nef","nrw","arw","srf","sr2","raf","rw2","orf","pef","srw","raw","icns","ico","jxl"].contains(ext) {
+            input = folder.appendingPathComponent("decoded.png")
+            guard let native, let image = CGImageSourceCreateImageAtIndex(native, 0, nil),
+                  let dest = CGImageDestinationCreateWithURL(input as CFURL, UTType.png.identifier as CFString, 1, nil)
+            else { throw Failure(L("No preview is available for this image format.")) }
+            CGImageDestinationAddImage(dest, image, nil)
+            guard CGImageDestinationFinalize(dest) else { throw CocoaError(.fileWriteUnknown) }
+            decoder = "png"
+        }
+        let frames = native.map(CGImageSourceGetCount) ?? 1
+        let animated = ["gif", "webp", "tiff"].contains(coder)
+        var args = ["-limit","thread","4","-limit","memory","512MiB","-limit","disk","4GiB",decoder + ":-"]
+        if animated && ["gif","webp"].contains(decoder) { args += ["-coalesce"] }
+        if !animated || ["psd","psb"].contains(ext) { args += ["-delete","1--1"] }
+        if frames > 1 && !animated && ["gif","webp","apng","png","tiff"].contains(inputCoder) {
+            throw Failure(L("Choose GIF, WebP or TIFF for multiple frames."))
+        }
+        args += ["-auto-orient"]
+        if ["jpeg","bmp"].contains(coder) { args += ["-background","white","-alpha","remove","-alpha","off"] }
+        if ["jpeg","webp","avif","heic"].contains(coder) { args += ["-quality","94"] }
+        try run("magick", args + [coder + ":" + output.path], input: input)
+        let data = try run("magick", ["identify","-quiet","-format","%n ",coder + ":" + output.path])
+        let count = String(decoding: data, as: UTF8.self).split(separator: " ").first.flatMap { Int($0) }
+        guard let count, count > 0 else { throw Failure(L("Unsupported conversion.")) }
+        if ["gif","webp","apng","png","tiff"].contains(inputCoder), count != frames {
+            throw Failure(L("The image frame count changed."))
+        }
         return output
     }
 
@@ -176,7 +224,7 @@ struct Media {
         return try JSONDecoder().decode(Probe.self,from:data)
     }
     func audio() throws -> URL {
-        progress(L("Compressing audio…"), nil)
+        if targetFormat == nil { progress(L("Compressing audio…"), nil) }
         let before = try probe(source)
         guard before.count("audio") == 1,
               let stream = before.streams.first(where: { $0.codec_type == "audio" }),
@@ -185,13 +233,21 @@ struct Media {
 
         let codec: String
         let target: String
-        switch ext {
+        switch targetFormat ?? ext {
         case "mp3": (target, codec) = ("mp3", "libmp3lame")
-        case "ogg", "oga": (target, codec) = (ext, "libvorbis")
+        case "ogg", "oga": (target, codec) = (targetFormat ?? ext, "libvorbis")
         case "opus": (target, codec) = ("opus", "libopus")
         case "aac": (target, codec) = ("aac", "aac")
         case "m4b": (target, codec) = ("m4b", "aac")
-        default: (target, codec) = ("m4a", "aac")
+        default:
+            switch targetFormat {
+            case "wav": (target, codec) = ("wav", "pcm_s24le")
+            case "flac": (target, codec) = ("flac", "flac")
+            case "aiff": (target, codec) = ("aiff", "pcm_s24be")
+            case "caf": (target, codec) = ("caf", "pcm_s24le")
+            case "wma": (target, codec) = ("wma", "wmav2")
+            default: (target, codec) = ("m4a", "aac")
+            }
         }
         let output = folder.appendingPathComponent("music." + target)
         let stereoRate = level == .low ? 256 : level == .medium ? 160 : 96
@@ -200,8 +256,11 @@ struct Media {
         let duration = before.format.duration.flatMap(Double.init)
         var args = ["-nostdin", "-v", "error", "-xerror", "-progress", "pipe:1", "-nostats"]
         args += restrictions + ["-i", source.path, "-map", "0:a:0", "-map_metadata", "0"]
-        args += ["-c:a", codec, "-b:a", bitrate, "-ac", String(channels)]
-        if codec == "libvorbis" || codec == "libopus" { args += ["-ar", "48000"] }
+        args += ["-c:a", codec]
+        if !["wav","flac","aiff","caf"].contains(target) {
+            args += ["-b:a", target == "wma" ? "192k" : bitrate, "-ac", String(channels)]
+        }
+        if ["libvorbis","libopus","wmav2"].contains(codec) { args += ["-ar", "48000"] }
         if ["mp3", "m4a", "m4b"].contains(target), before.count("video") > 0 {
             args += ["-map", "0:v:0", "-c:v", "copy", "-disposition:v:0", "attached_pic"]
         }
@@ -220,21 +279,25 @@ struct Media {
     func video() throws -> URL {
         let input = try FileHandle(forReadingFrom: source)
         try input.close()
-        if Self.executable("ffmpeg") == nil || Self.executable("ffprobe") == nil { return try systemVideo() }
+        if Self.executable("ffmpeg") == nil || Self.executable("ffprobe") == nil {
+            guard targetFormat == nil else { throw Failure(L("Unsupported conversion.")) }
+            return try systemVideo()
+        }
         let before = try probe(source)
         guard before.count("video") > 0 else { throw Failure(L("No video found.")) }
-        let web = ext == "webm"
-        let target = ["mov","mp4","m4v","mkv","webm","avi"].contains(ext) ? ext : "mp4"
+        let target = targetFormat ?? (Documents.videoTargets.contains(ext) ? ext : "mp4")
+        let web = target == "webm"
         let out = folder.appendingPathComponent("video." + target)
         let limit = level == .low ? 3840 : level == .medium ? 1920 : 1280
         let crf = level == .low ? 19 : level == .medium ? 24 : 30
         var args = ["-nostdin","-v","error","-xerror"] + restrictions + ["-i",source.path,"-map","0:V:0","-map","0:a?"]
         let hdr = before.streams.first { ["smpte2084","arib-std-b67"].contains($0.color_transfer ?? "") }?.color_transfer
-        args += ["-vf",scale(limit),"-pix_fmt",hdr == nil ? "yuv420p" : "yuv420p10le","-threads","4"]
+        let filter = targetFormat == nil ? scale(limit) : "pad=ceil(iw/2)*2:ceil(ih/2)*2"
+        args += ["-vf",filter,"-pix_fmt",hdr == nil ? "yuv420p" : "yuv420p10le","-threads","4"]
         if let hdr {
             args += ["-color_primaries","bt2020","-color_trc",hdr,"-colorspace","bt2020nc"]
         }
-        if ["mkv","webm","mp4","mov","m4v"].contains(target) {
+        if targetFormat == nil && ["mkv","webm","mp4","mov","m4v"].contains(target) {
             args += ["-map","0:s?","-c:s","copy"]
         }
         if web {

@@ -21,7 +21,7 @@ Select a presentation and a video together, right-click, and choose **Compress F
 
 ## Download
 
-**Music compression is available on the main branch.** [Build from source](docs/BUILD.md) to try it. The v1.0.1 installers below predate audio support.
+**Music compression and format conversion are available on the main branch.** [Build from source](docs/BUILD.md) to try it. The v1.0.1 installers below predate both features.
 
 Choose one installer for **macOS Sonoma 14 or later**. Check **Apple menu → About This Mac** if you're unsure.
 
@@ -45,6 +45,18 @@ All three packages include the same features, FFmpeg, FFprobe and ImageMagick. N
 
 <p align="center"><img src="docs/images/settings.png" width="540" alt="Maccom settings showing Finder setup, Advanced mode, results, folder permissions and the file picker"></p>
 
+### Convert a file
+
+Right-click a file and open **Convert To** below **Compress**, or click **Convert Files…** in Maccom. For a batch, select files from one row below. The menu offers formats different from all selected extensions.
+
+| Input | Output options |
+| --- | --- |
+| Images | JPG, JPEG, PNG, WebP, HEIC, AVIF, GIF, TIFF, BMP, JP2, QOI |
+| Videos | MP4, MOV, M4V, MKV, WebM, AVI |
+| Audio | MP3, M4A, AAC, WAV, FLAC, AIFF, OGG, Opus, CAF, WMA |
+
+Conversion saves a separate copy such as `Photo - Converted.jpg` even when it grows. JPEG uses a white background for transparency. For animations choose GIF or WebP. Video conversion re-encodes the main video and audio tracks and omits subtitles. Codec support varies by source.
+
 ### Pick a level
 
 Turn on **Advanced mode** to choose a preset in Finder or in the file picker. With it off, one click uses PDFKit's screen optimization for PDFs and Medium for other files.
@@ -59,7 +71,7 @@ Pixel values are long-edge limits. High applies more compression and can soften 
 
 <p align="center"><img src="docs/images/progress.png" width="400" alt="Maccom compressing Coastline.mp4 at 48 percent"></p>
 
-The progress panel appears for longer jobs. Audio and video progress use the processed duration when available. Other jobs show the current stage and file number. Turn off **Show results after compression** for quiet batches. Errors still appear.
+The progress panel appears for longer jobs. Audio and video progress use the processed duration when available. Other jobs show the current stage and file number. Turn off **Show results after processing** for quiet batches. Errors still appear.
 
 ### Compress music
 

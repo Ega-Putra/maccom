@@ -2,6 +2,10 @@ import FinderSync
 
 @objc(MaccomFinder)
 final class MaccomFinder: FIFinderSync {
+    // Finder forwards menu tags, but may discard identifiers and represented objects.
+    private let conversionFormats = Documents.imageTargets + Documents.videoTargets + Documents.audioTargets
+    private let conversionBase = 100
+
     override init() {
         super.init()
         FIFinderSyncController.default().directoryURLs = [URL(fileURLWithPath: "/Users")]
@@ -30,14 +34,38 @@ final class MaccomFinder: FIFinderSync {
             item.target = self
             item.representedObject = files
         }
+        let formats = Documents.targets(for: files)
+        if !formats.isEmpty {
+            let convert = menu.addItem(withTitle: L("Convert To"), action: nil, keyEquivalent: "")
+            convert.image = NSImage(systemSymbolName: "arrow.triangle.2.circlepath", accessibilityDescription: nil)
+            let submenu = NSMenu()
+            convert.submenu = submenu
+            for (index, format) in conversionFormats.enumerated() where formats.contains(format) {
+                let entry = submenu.addItem(withTitle: format.uppercased(), action: #selector(compress(_:)), keyEquivalent: "")
+                entry.target = self
+                entry.representedObject = files
+                entry.tag = conversionBase + index
+            }
+        }
         return menu
     }
 
     @objc private func compress(_ sender: NSMenuItem) {
-        guard let files = FIFinderSyncController.default().selectedItemURLs() ?? (sender.representedObject as? [URL]) else { return }
+        guard let files = FIFinderSyncController.default().selectedItemURLs() ?? (sender.representedObject as? [URL]),
+              !files.isEmpty else { return }
         let host = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let choice = sender.tag > 0 ? PDFMenu.choices[sender.tag - 1] : nil
-        let request = PDFMenu(choice: choice, files: files)
+        let request: PDFMenu
+        if sender.tag >= conversionBase {
+            let index = sender.tag - conversionBase
+            guard conversionFormats.indices.contains(index) else { return }
+            let target = conversionFormats[index]
+            guard Documents.targets(for: files).contains(target) else { return }
+            request = PDFMenu(choice: nil, files: files, target: target)
+        } else {
+            guard (0...PDFMenu.choices.count).contains(sender.tag) else { return }
+            let choice = sender.tag == 0 ? nil : PDFMenu.choices[sender.tag - 1]
+            request = PDFMenu(choice: choice, files: files)
+        }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".maccompreset")
         do {
             try JSONEncoder().encode(request).write(to: url, options: .withoutOverwriting)

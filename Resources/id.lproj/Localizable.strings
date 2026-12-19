@@ -1,12 +1,12 @@
 "Advanced mode" = "Mode lanjutan";
 "Choose Low, Medium, or High in Finder or the file picker." = "Pilih Rendah, Sedang, atau Tinggi di Finder atau saat memilih file.";
-"Show results after compression" = "Tampilkan dialog setelah kompresi";
+"Show results after processing" = "Tampilkan dialog setelah pemrosesan";
 "Compare file sizes and reveal the copy in Finder." = "Lihat perubahan ukuran dan buka hasil di Finder.";
 "Finder extension" = "Ekstensi Finder";
 "Enabled" = "Aktif";
 "Off" = "Belum aktif";
 "Manage Extensions…" = "Atur Ekstensi…";
-"Only smaller copies are saved next to the original. Media quality and format may change." = "Salinan disimpan di folder asal hanya jika lebih kecil. Format dan kualitas media bisa berubah.";
+"Copies are saved beside the original. Compression skips larger files." = "Salinan disimpan di folder asal. Kompresi melewati hasil yang lebih besar.";
 "Choose Files…" = "Pilih File…";
 "Checking…" = "Memeriksa…";
 "Readable" = "Bisa dibaca";
@@ -68,3 +68,12 @@
 "Compressing audio…" = "Mengompresi audio…";
 "Checking audio…" = "Memeriksa audio…";
 "Choose a file with a single audio track." = "Pilih file dengan satu trek audio.";
+"Convert To" = "Konversi ke";
+"Convert Files…" = "Konversi File…";
+"Converted" = "Dikonversi";
+"Convert" = "Konversi";
+"Cancel" = "Batal";
+"Converting…" = "Mengonversi…";
+"Unsupported conversion." = "Konversi tidak didukung.";
+"Choose GIF, WebP or TIFF for multiple frames." = "Pilih GIF, WebP, atau TIFF untuk file dengan beberapa bingkai.";
+"Choose images, videos or audio from one category." = "Pilih file dari satu kategori saja, gambar, video, atau audio.";
