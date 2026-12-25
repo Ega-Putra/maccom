@@ -3,9 +3,9 @@
 </p>
 <h1 align="center">Maccom</h1>
 <p align="center"><strong>Compress PDFs, Office files, photos, music and videos right in Finder.</strong><br>
-Keep the original. Get a smaller copy beside it. Everything runs on your Mac.</p>
+Convert images, audio and video. Keep the original. Everything runs on your Mac.</p>
 <p align="center">
-  <a href="https://github.com/Ega-Putra/maccom/releases/tag/v1.0.1"><img alt="Download 1.0.1 preview" src="https://img.shields.io/badge/download-1.0.1%20preview-0969DA?style=flat-square"></a>
+  <a href="https://github.com/Ega-Putra/maccom/releases/tag/v1.1.0"><img alt="Download 1.1.0 preview" src="https://img.shields.io/badge/download-1.1.0%20preview-0969DA?style=flat-square"></a>
   <img alt="macOS 14 and later" src="https://img.shields.io/badge/macOS-14%2B-24292F?style=flat-square">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-native-F05138?style=flat-square">
   <a href="LICENSE"><img alt="GPL v3.0" src="https://img.shields.io/badge/license-GPL--3.0-238636?style=flat-square"></a>
@@ -21,20 +21,20 @@ Select a presentation and a video together, right-click, and choose **Compress F
 
 ## Download
 
-**Music compression and format conversion are available on the main branch.** [Build from source](docs/BUILD.md) to try it. The v1.0.1 installers below predate both features.
+**New in 1.1.0** · [Convert images, video and audio](#convert-a-file) or [compress music](#compress-music) directly from Finder.
 
 Choose one installer for **macOS Sonoma 14 or later**. Check **Apple menu → About This Mac** if you're unsure.
 
-| Your Mac | Download v1.0.1 | Installed size |
+| Your Mac | Download v1.1.0 | Installed size |
 | --- | --- | ---: |
-| Apple M-series chip | [Apple Silicon · 48 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.0.1/Maccom-1.0.1-apple-silicon-preview.dmg) | 149 MiB |
-| Intel processor | [Intel · 61 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.0.1/Maccom-1.0.1-intel-preview.dmg) | 209 MiB |
-| One installer for both | [Universal · 149 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.0.1/Maccom-1.0.1-universal-preview.dmg) | 356 MiB |
+| Apple M-series chip | [Apple Silicon · 47.8 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/Maccom-1.1.0-apple-silicon-preview.dmg) | 149 MiB |
+| Intel processor | [Intel · 60.5 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/Maccom-1.1.0-intel-preview.dmg) | 209 MiB |
+| One installer for both | [Universal · 105.8 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/Maccom-1.1.0-universal-preview.dmg) | 356 MiB |
 
 All three packages include the same features, FFmpeg, FFprobe and ImageMagick. No account, Homebrew installation or first-run download is needed.
 
 > [!IMPORTANT]
-> **Preview build.** These DMGs are locally signed and have not been notarized by Apple. macOS may block a downloaded copy. [Build from source](docs/BUILD.md) if you prefer. [SHA-256 checksums](https://github.com/Ega-Putra/maccom/releases/download/v1.0.1/SHA256SUMS) are available for every package.
+> **Preview build.** These DMGs are locally signed and have not been notarized by Apple. macOS may block a downloaded copy. [Build from source](docs/BUILD.md) if you prefer. [SHA-256 checksums](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/SHA256SUMS) are available for every package.
 
 ## Quick start
 
@@ -146,4 +146,4 @@ If Maccom helped you fit an attachment under a size limit, a star helps other Ma
 
 ## License
 
-Maccom source is licensed under [GNU GPL v3.0 only](LICENSE). The bundled command-line tools and their dependencies retain their respective licenses. See [third-party notices](Vendor/Licenses), [media sources and build recipes](Vendor/SOURCES.md) and the [release assets](https://github.com/Ega-Putra/maccom/releases/tag/v1.0.1).
+Maccom source is licensed under [GNU GPL v3.0 only](LICENSE). The bundled command-line tools and their dependencies retain their respective licenses. See [third-party notices](Vendor/Licenses), [media sources and build recipes](Vendor/SOURCES.md) and the [release assets](https://github.com/Ega-Putra/maccom/releases/tag/v1.1.0).

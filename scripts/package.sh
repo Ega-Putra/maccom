@@ -19,10 +19,10 @@ ditto "$app" "$stage/Maccom.app"
 sed "1s/Apple silicon .* Intel/$label/" docs/Install.txt > "$stage/Install.txt"
 cp -R Vendor/Licenses "$stage/"
 ln -s /Applications "$stage/Applications"
-name=Maccom-1.0.1-${variant}-preview
+name=Maccom-1.1.0-${variant}-preview
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then
     codesign -dv --verbose=4 "$app" 2>&1 | grep -F "Authority=Developer ID Application:"
-    name=Maccom-1.0.1-${variant}
+    name=Maccom-1.1.0-${variant}
 fi
 dmg="dist/$name.dmg"
 hdiutil create -ov -volname "Maccom" -srcfolder "$stage" -format ULMO -fs HFS+ "$dmg"

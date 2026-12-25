@@ -1,6 +1,6 @@
 # Media source archive
 
-[Download the source archive for v1.0.1](https://github.com/Ega-Putra/maccom/releases/download/v1.0.1/Maccom-1.0.1-media-sources.tar). The archive is separate from the installers. Its contents are for inspection and development. Maccom does not download them at runtime.
+[Download the source archive for v1.1.0](https://github.com/Ega-Putra/maccom/releases/download/v1.0.1/Maccom-1.0.1-media-sources.tar). The archive is separate from the installers. Its contents are for inspection and development. Maccom does not download them at runtime.
 
 | Program | Upstream code | Build inputs |
 | --- | --- | --- |

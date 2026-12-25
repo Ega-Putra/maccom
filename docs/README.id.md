@@ -2,9 +2,9 @@
 
 # Maccom untuk macOS
 
-Kompres PDF, dokumen Office, gambar, musik, dan video langsung dari Finder. File asli tetap di tempatnya. Maccom hanya menyimpan salinan jika ukurannya lebih kecil.
+Kompres PDF, dokumen Office, gambar, musik, dan video langsung dari Finder. File asli tetap di tempatnya. Kompresi menyimpan salinan yang lebih kecil. Konversi menyimpan salinan dalam format pilihanmu.
 
-[English](../README.md) · [Unduh versi 1.0.1](https://github.com/Ega-Putra/maccom/releases/tag/v1.0.1) · [Perbandingan ukuran](../README.md#compression-results) · [Panduan build](BUILD.md)
+[English](../README.md) · [Unduh versi 1.1.0](https://github.com/Ega-Putra/maccom/releases/tag/v1.1.0) · [Perbandingan ukuran](../README.md#compression-results) · [Panduan build](BUILD.md)
 
 <p align="center">
   <a href="media/maccom-demo.mp4"><img src="images/maccom-demo.gif" width="800" alt="Kompresi contoh MP4 di Finder dengan preset High, dari 39,4 MB menjadi 690 KB"></a><br>
@@ -13,7 +13,7 @@ Kompres PDF, dokumen Office, gambar, musik, dan video langsung dari Finder. File
 
 ## Instalasi
 
-**Kompresi musik dan konversi format tersedia di cabang main.** Ikuti [panduan build](BUILD.md) untuk mencobanya. Installer v1.0.1 dirilis sebelum kedua fitur ini tersedia.
+**Baru di v1.1.0** · Semua installer menyertakan [kompresi musik](#kompres-musik) dan [konversi format](#konversi-format).
 
 1. Buka **Tentang Mac Ini** di menu Apple. Pilih DMG Apple Silicon untuk chip seri M atau Intel untuk prosesor Intel. Paket Universal bisa dipakai untuk keduanya. Butuh macOS 14 atau lebih baru.
 2. Buka DMG dan seret Maccom ke folder Aplikasi. Keluarkan DMG lalu buka Maccom dari Aplikasi.
