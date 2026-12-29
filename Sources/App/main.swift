@@ -41,40 +41,41 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private lazy var settings: NSWindow = {
         let view = MaccomSettings { [weak self] converting in
             let panel = NSOpenPanel()
-            let formats = converting ? Documents.images + Documents.videos + Documents.audio : Documents.formats
+            let formats = converting ? Documents.images + Documents.videos + Documents.audio + ["pdf"] : Documents.formats
             panel.allowedContentTypes = formats.compactMap { UTType(filenameExtension: $0) }
             panel.allowsMultipleSelection = true
-            let advanced = !converting && UserDefaults.standard.bool(forKey: PDFMenu.advancedKey)
-            let picker = NSPopUpButton(frame: .zero, pullsDown: false)
+            let advanced = UserDefaults.standard.bool(forKey: PDFMenu.advancedKey)
+            let levelPicker = NSPopUpButton(frame: .zero, pullsDown: false)
             if advanced {
-                picker.addItems(withTitles: PDFMenu.choices.map(L))
-                picker.selectItem(at: 1)
-                picker.sizeToFit()
-                let row = NSStackView(views: [NSTextField(labelWithString: L("Compression level")), picker])
+                levelPicker.addItems(withTitles: PDFMenu.choices.map(L))
+                levelPicker.selectItem(at: converting ? 0 : 1)
+                levelPicker.sizeToFit()
+                let row = NSStackView(views: [NSTextField(labelWithString: L("Compression level")), levelPicker])
                 row.orientation = .horizontal
                 row.frame.size = row.fittingSize
                 panel.accessoryView = row
             }
             guard panel.runModal() == .OK else { return }
+            let level = advanced ? Level(rawValue: PDFMenu.choices[levelPicker.indexOfSelectedItem]) : nil
             if converting {
                 let targets = Documents.targets(for: panel.urls)
                 let alert = NSAlert()
                 guard !targets.isEmpty else {
-                    alert.messageText = L("Choose images, videos or audio from one category.")
+                    alert.messageText = L("Choose images, videos, audio or PDFs from one category.")
                     alert.runModal()
                     return
                 }
+                let formatPicker = NSPopUpButton(frame: .zero, pullsDown: false)
                 alert.messageText = L("Convert To")
-                picker.addItems(withTitles: targets.map { $0.uppercased() })
-                picker.sizeToFit()
-                alert.accessoryView = picker
+                formatPicker.addItems(withTitles: targets.map { $0.uppercased() })
+                formatPicker.sizeToFit()
+                alert.accessoryView = formatPicker
                 alert.addButton(withTitle: L("Convert"))
                 alert.addButton(withTitle: L("Cancel"))
                 if alert.runModal() == .alertFirstButtonReturn {
-                    self?.process(panel.urls, target: targets[picker.indexOfSelectedItem])
+                    self?.process(panel.urls, level: level, target: targets[formatPicker.indexOfSelectedItem])
                 }
             } else {
-                let level = advanced ? Level(rawValue: PDFMenu.choices[picker.indexOfSelectedItem]) : nil
                 self?.process(panel.urls, level: level)
             }
         }
@@ -128,30 +129,69 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
             var failed = false
             var blocked = Set<ProtectedFolder>()
             let supported = files.filter(Documents.supports)
-            let reports = supported.enumerated().map { index, file in
-                DispatchQueue.main.async { self.progress.begin(file, index: index, total: supported.count, converting: target != nil) }
-                return autoreleasepool { () -> String in
+            func size(_ n: Int) -> String { ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .file) }
+            func handleError(_ error: Error, for file: URL) -> String {
+                failed = true
+                if ProtectedFolder.denied(error), let folder = ProtectedFolder.containing(file) {
+                    blocked.insert(folder)
+                    return file.lastPathComponent + L(" — Access denied. Check permissions for ") + L(folder.rawValue) + L(" in Files & Folders → Maccom.")
+                }
+                return file.lastPathComponent + " — " + error.localizedDescription
+            }
+            let reports: [String]
+            if target == "pdf", supported.count > 1,
+               supported.allSatisfy({ Documents.images.contains($0.pathExtension.lowercased()) }) {
+                DispatchQueue.main.async { self.progress.begin(supported[0], index: 0, total: supported.count, converting: true) }
+                let report: String = autoreleasepool {
                     do {
-                        let update: ProgressHandler = { stage, value in
-                            DispatchQueue.main.async { self.progress.update(stage, value) }
+                        let result = try Compression.imagesToPDF(supported, level: level ?? .low) { stage, value in
+                            DispatchQueue.main.async {
+                                if let value {
+                                    self.progress.completed = min(supported.count - 1, Int(value * Double(supported.count)))
+                                }
+                                self.progress.update(stage, value)
+                            }
                         }
-                        let result: Compression
-                        if let target {
-                            result = try Media.compress(file, level: .low, target: target, progress: update)
-                        } else {
-                            result = try Compression.run(file, level: level, progress: update)
+                        if let out = result.output {
+                            outputs.append(out)
+                            return "\(out.lastPathComponent)\n\(size(result.original)) → \(size(result.original - result.saved))"
                         }
-                        guard let out = result.output else { return file.lastPathComponent + L(" — No smaller version available. No copy saved.") }
-                        outputs.append(out)
-                        func size(_ n: Int) -> String { ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .file) }
-                        return "\(out.lastPathComponent)\n\(size(result.original)) → \(size(result.original - result.saved))"
+                        return supported[0].lastPathComponent + L(" — No smaller version available. No copy saved.")
                     } catch {
-                        failed = true
-                        if ProtectedFolder.denied(error), let folder = ProtectedFolder.containing(file) {
-                            blocked.insert(folder)
-                            return file.lastPathComponent + L(" — Access denied. Check permissions for ") + L(folder.rawValue) + L(" in Files & Folders → Maccom.")
+                        return handleError(error, for: supported[0])
+                    }
+                }
+                reports = [report]
+            } else {
+                reports = supported.enumerated().map { index, file in
+                    DispatchQueue.main.async { self.progress.begin(file, index: index, total: supported.count, converting: target != nil) }
+                    return autoreleasepool { () -> String in
+                        do {
+                            let update: ProgressHandler = { stage, value in
+                                DispatchQueue.main.async { self.progress.update(stage, value) }
+                            }
+                            if let target {
+                                let results = try Compression.convert(file, target: target, level: level ?? .low, progress: update)
+                                let savedURLs = results.compactMap(\.output)
+                                outputs.append(contentsOf: savedURLs)
+                                if results.count > 1 {
+                                    let original = results[0].original
+                                    let outTotal = results.reduce(0) { $0 + ($1.original - $1.saved) }
+                                    return "\(file.lastPathComponent) (\(String(format: L("%d pages"), results.count)))\n\(size(original)) → \(size(outTotal))"
+                                }
+                                guard let result = results.first, let out = result.output else {
+                                    return file.lastPathComponent + L(" — No smaller version available. No copy saved.")
+                                }
+                                return "\(out.lastPathComponent)\n\(size(result.original)) → \(size(result.original - result.saved))"
+                            } else {
+                                let result = try Compression.run(file, level: level, progress: update)
+                                guard let out = result.output else { return file.lastPathComponent + L(" — No smaller version available. No copy saved.") }
+                                outputs.append(out)
+                                return "\(out.lastPathComponent)\n\(size(result.original)) → \(size(result.original - result.saved))"
+                            }
+                        } catch {
+                            return handleError(error, for: file)
                         }
-                        return file.lastPathComponent + " — " + error.localizedDescription
                     }
                 }
             }

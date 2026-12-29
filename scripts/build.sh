@@ -21,8 +21,8 @@ cat > "$1/Contents/Info.plist" <<PLIST
 <key>CFBundleName</key><string>$3</string>
 <key>CFBundlePackageType</key><string>$4</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
-<key>CFBundleVersion</key><string>4</string>
-<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>1.2.0</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 $5
 </dict></plist>

@@ -25,14 +25,19 @@ enum Documents {
         "ast", "oma", "aa3", "sph", "nist", "qcp", "rso", "sbc", "loas", "latm"
     ]
     static let formats = images + videos + audio + ["pdf"] + groups.values.flatMap { $0 }
-    static let imageTargets = ["jpg", "jpeg", "png", "webp", "heic", "avif", "gif", "tiff", "bmp", "jp2", "qoi"]
-    static let videoTargets = ["mp4", "mov", "m4v", "mkv", "webm", "avi"]
+    static let imageTargets = ["jpg", "jpeg", "png", "webp", "heic", "avif", "gif", "tiff", "bmp", "jp2", "qoi", "ico", "pdf"]
+    static let videoTargets = ["mp4", "mov", "m4v", "mkv", "webm", "avi", "gif", "webp", "mp3", "m4a", "aac", "wav", "flac"]
     static let audioTargets = ["mp3", "m4a", "aac", "wav", "flac", "aiff", "ogg", "opus", "caf", "wma"]
+    static let pdfTargets = ["png", "jpg", "jpeg", "webp", "heic", "tiff"]
+    static let allTargets: [String] = {
+        var seen = Set<String>()
+        return (imageTargets + videoTargets + audioTargets + pdfTargets).filter { seen.insert($0).inserted }
+    }()
 
     static func targets(for files: [URL]) -> [String] {
         guard !files.isEmpty, files.allSatisfy(supports) else { return [] }
         let types = Set(files.map { $0.pathExtension.lowercased() })
-        for (inputs, outputs) in [(images, imageTargets), (videos, videoTargets), (audio, audioTargets)] {
+        for (inputs, outputs) in [(images, imageTargets), (videos, videoTargets), (audio, audioTargets), (["pdf"], pdfTargets)] {
             if types.isSubset(of: inputs) { return outputs.filter { !types.contains($0) } }
         }
         return []

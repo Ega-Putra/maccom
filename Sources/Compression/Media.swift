@@ -16,6 +16,7 @@ struct Media {
     var ext: String { source.pathExtension.lowercased() }
     var imageSize: Int { level == .low ? 3840 : level == .medium ? 2560 : 1600 }
     var quality: Int { level == .low ? 88 : level == .medium ? 74 : 52 }
+    var convertQuality: Int { level == .low ? 94 : level == .medium ? 82 : 65 }
 
     static func compress(_ url: URL, level: Level, target: String? = nil, progress: @escaping ProgressHandler) throws -> Compression {
         if let target {
@@ -35,7 +36,13 @@ struct Media {
         if Documents.audio.contains(job.ext) {
             out = try job.audio()
         } else if Documents.videos.contains(job.ext) {
-            out = try job.video()
+            if let target, Documents.audioTargets.contains(target) {
+                out = try job.extractAudio(to: target)
+            } else {
+                out = try job.video()
+            }
+        } else if target == "pdf" {
+            out = try job.imageToPDF()
         } else {
             out = try target.map { try job.convertImage(to: $0) } ?? job.image()
         }
@@ -125,8 +132,9 @@ struct Media {
             throw Failure(L("Choose GIF, WebP or TIFF for multiple frames."))
         }
         args += ["-auto-orient"]
+        if coder == "ico" { args += ["-resize", "256x256>"] }
         if ["jpeg","bmp"].contains(coder) { args += ["-background","white","-alpha","remove","-alpha","off"] }
-        if ["jpeg","webp","avif","heic"].contains(coder) { args += ["-quality","94"] }
+        if ["jpeg","webp","avif","heic"].contains(coder) { args += ["-quality", String(convertQuality)] }
         try run("magick", args + [coder + ":" + output.path], input: input)
         let data = try run("magick", ["identify","-quiet","-format","%n ",coder + ":" + output.path])
         let count = String(decoding: data, as: UTF8.self).split(separator: " ").first.flatMap { Int($0) }
@@ -135,6 +143,40 @@ struct Media {
             throw Failure(L("The image frame count changed."))
         }
         return output
+    }
+
+    func imageToPDF() throws -> URL {
+        let temp = folder.appendingPathComponent("image.pdf")
+        let (_, written) = try Compression.writeImagesPDF([source], to: temp, level: level, folder: folder, progress: progress)
+        return written
+    }
+
+    static func loadCGImage(from url: URL, maxPixelSize: Int?, folder: URL) throws -> CGImage {
+        if let cg = decodeCGImage(from: url, maxPixelSize: maxPixelSize) { return cg }
+        let ext = url.pathExtension.lowercased()
+        let aliases = ["jpg":"jpeg", "jpe":"jpeg", "jfif":"jpeg", "heif":"heic", "tif":"tiff", "jpf":"jp2"]
+        let decoder = aliases[ext] ?? ext
+        let tempPNG = folder.appendingPathComponent(UUID().uuidString + ".png")
+        let job = Media(progress: { _, _ in }, level: .low, folder: folder, source: url)
+        try job.run("magick", ["-limit", "thread", "4", "-limit", "memory", "512MiB", "-limit", "disk", "4GiB",
+                               decoder + ":-", "-delete", "1--1", "-auto-orient", "png:" + tempPNG.path], input: url)
+        if let cg = decodeCGImage(from: tempPNG, maxPixelSize: maxPixelSize) { return cg }
+        throw Failure(L("No preview is available for this image format."))
+    }
+
+    private static func decodeCGImage(from url: URL, maxPixelSize: Int?) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              CGImageSourceGetCount(source) > 0,
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int,
+              let h = props[kCGImagePropertyPixelHeight] as? Int, w > 0, h > 0 else { return nil }
+        let limit = maxPixelSize.map { min($0, max(w, h)) } ?? max(w, h)
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: limit
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
     func image() throws -> URL {
@@ -213,41 +255,52 @@ struct Media {
         let format: Format
         func count(_ type: String) -> Int { streams.filter { $0.codec_type == type }.count }
     }
-    var restrictions: [String] {
-        let formats = Documents.audio.contains(ext)
+    func restrictions(for url: URL) -> [String] {
+        let itemExt = url.pathExtension.lowercased()
+        let formats = Documents.audio.contains(itemExt)
             ? "mov,mp3,aac,wav,w64,aiff,caf,au,flac,ogg,matroska,asf,ape,wv,tta,mpc,mpc8,tak,shn,dsf,iff,amr,ac3,eac3,dts,truehd,mlp,rm,voc,gsm,ast,oma,nistsphere,qcp,rso,sbc,loas"
             : "mov,matroska,webm,avi,asf,mpeg,mpegvideo,mpegts,flv,ogg,mxf,dv,rm,h264,hevc,av1,ivf"
         return ["-protocol_whitelist", "file", "-format_whitelist", formats]
     }
+    var restrictions: [String] { restrictions(for: source) }
     func probe(_ url: URL) throws -> Probe {
-        let data = try run("ffprobe", ["-v","error"] + restrictions + ["-show_entries","stream=codec_type,color_transfer,channels:stream_disposition=attached_pic:format=duration","-of","json",url.path])
+        let data = try run("ffprobe", ["-v","error"] + restrictions(for: url) + ["-show_entries","stream=codec_type,color_transfer,channels:stream_disposition=attached_pic:format=duration","-of","json",url.path])
         return try JSONDecoder().decode(Probe.self,from:data)
     }
     func audio() throws -> URL {
         if targetFormat == nil { progress(L("Compressing audio…"), nil) }
         let before = try probe(source)
         guard before.count("audio") == 1,
-              let stream = before.streams.first(where: { $0.codec_type == "audio" }),
               !before.streams.contains(where: { $0.codec_type == "video" && $0.disposition?.attached_pic != 1 })
         else { throw Failure(L("Choose a file with a single audio track.")) }
+        let target = targetFormat ?? (["mp3", "ogg", "oga", "opus", "aac", "m4b"].contains(ext) ? ext : "m4a")
+        return try encodeAudio(from: before, target: target, includeArtwork: true)
+    }
 
+    func extractAudio(to target: String) throws -> URL {
+        let before = try probe(source)
+        guard before.count("audio") >= 1 else { throw Failure(L("This video has no audio track.")) }
+        return try encodeAudio(from: before, target: target, includeArtwork: false)
+    }
+
+    private func encodeAudio(from before: Probe, target outputExt: String, includeArtwork: Bool) throws -> URL {
+        guard let stream = before.streams.first(where: { $0.codec_type == "audio" }) else {
+            throw Failure(L("Choose a file with a single audio track."))
+        }
         let codec: String
         let target: String
-        switch targetFormat ?? ext {
+        switch outputExt {
         case "mp3": (target, codec) = ("mp3", "libmp3lame")
-        case "ogg", "oga": (target, codec) = (targetFormat ?? ext, "libvorbis")
+        case "ogg", "oga": (target, codec) = (outputExt, "libvorbis")
         case "opus": (target, codec) = ("opus", "libopus")
         case "aac": (target, codec) = ("aac", "aac")
         case "m4b": (target, codec) = ("m4b", "aac")
-        default:
-            switch targetFormat {
-            case "wav": (target, codec) = ("wav", "pcm_s24le")
-            case "flac": (target, codec) = ("flac", "flac")
-            case "aiff": (target, codec) = ("aiff", "pcm_s24be")
-            case "caf": (target, codec) = ("caf", "pcm_s24le")
-            case "wma": (target, codec) = ("wma", "wmav2")
-            default: (target, codec) = ("m4a", "aac")
-            }
+        case "wav": (target, codec) = ("wav", "pcm_s24le")
+        case "flac": (target, codec) = ("flac", "flac")
+        case "aiff": (target, codec) = ("aiff", "pcm_s24be")
+        case "caf": (target, codec) = ("caf", "pcm_s24le")
+        case "wma": (target, codec) = ("wma", "wmav2")
+        default: (target, codec) = ("m4a", "aac")
         }
         let output = folder.appendingPathComponent("music." + target)
         let stereoRate = level == .low ? 256 : level == .medium ? 160 : 96
@@ -256,12 +309,13 @@ struct Media {
         let duration = before.format.duration.flatMap(Double.init)
         var args = ["-nostdin", "-v", "error", "-xerror", "-progress", "pipe:1", "-nostats"]
         args += restrictions + ["-i", source.path, "-map", "0:a:0", "-map_metadata", "0"]
+        if !includeArtwork { args += ["-vn"] }
         args += ["-c:a", codec]
         if !["wav","flac","aiff","caf"].contains(target) {
             args += ["-b:a", target == "wma" ? "192k" : bitrate, "-ac", String(channels)]
         }
         if ["libvorbis","libopus","wmav2"].contains(codec) { args += ["-ar", "48000"] }
-        if ["mp3", "m4a", "m4b"].contains(target), before.count("video") > 0 {
+        if includeArtwork && ["mp3", "m4a", "m4b"].contains(target), before.count("video") > 0 {
             args += ["-map", "0:v:0", "-c:v", "copy", "-disposition:v:0", "attached_pic"]
         }
         if target == "m4b" { args += ["-f", "ipod"] }
@@ -285,12 +339,35 @@ struct Media {
         }
         let before = try probe(source)
         guard before.count("video") > 0 else { throw Failure(L("No video found.")) }
-        let target = targetFormat ?? (Documents.videoTargets.contains(ext) ? ext : "mp4")
-        let web = target == "webm"
+        let target = targetFormat ?? (Documents.videoTargets.contains(ext) && !["gif", "webp"].contains(ext) ? ext : "mp4")
         let out = folder.appendingPathComponent("video." + target)
+        var args = ["-nostdin","-v","error","-xerror"] + restrictions + ["-i",source.path]
+        if target == "gif" || target == "webp" {
+            let animLimit = level == .low ? 960 : level == .medium ? 640 : 480
+            let fps = target == "gif" ? (level == .low ? 15 : level == .medium ? 12 : 10) : (level == .low ? 18 : level == .medium ? 15 : 12)
+            let baseFilter = "fps=\(fps),scale=w='min(iw,\(animLimit))':h='min(ih,\(animLimit))':force_original_aspect_ratio=decrease:flags=lanczos"
+            args += ["-map", "0:V:0", "-an", "-sn"]
+            if target == "gif" {
+                args += ["-vf", "\(baseFilter),split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5", "-loop", "0"]
+            } else {
+                let webpQ = level == .low ? 82 : level == .medium ? 70 : 55
+                args += ["-vf", baseFilter, "-c:v", "libwebp_anim", "-loop", "0", "-lossless", "0", "-q:v", String(webpQ)]
+            }
+            args += ["-threads", "4", out.path]
+            if let seconds = Double(before.format.duration ?? ""), seconds.isFinite, seconds > 0 {
+                try run("ffmpeg", ["-progress","pipe:1","-nostats"] + args, duration: seconds)
+            } else {
+                try run("ffmpeg", args)
+            }
+            let data = try run("magick", ["identify", "-quiet", "-format", "%n ", target + ":" + out.path])
+            let count = String(decoding: data, as: UTF8.self).split(separator: " ").first.flatMap { Int($0) }
+            guard let count, count > 0 else { throw Failure(L("The video or audio is incomplete.")) }
+            return out
+        }
+        let web = target == "webm"
         let limit = level == .low ? 3840 : level == .medium ? 1920 : 1280
         let crf = level == .low ? 19 : level == .medium ? 24 : 30
-        var args = ["-nostdin","-v","error","-xerror"] + restrictions + ["-i",source.path,"-map","0:V:0","-map","0:a?"]
+        args += ["-map","0:V:0","-map","0:a?"]
         let hdr = before.streams.first { ["smpte2084","arib-std-b67"].contains($0.color_transfer ?? "") }?.color_transfer
         let filter = targetFormat == nil ? scale(limit) : "pad=ceil(iw/2)*2:ceil(ih/2)*2"
         args += ["-vf",filter,"-pix_fmt",hdr == nil ? "yuv420p" : "yuv420p10le","-threads","4"]

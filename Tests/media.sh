@@ -41,10 +41,12 @@ ffmpeg -v error -i music.wav -ac 1 -c:a libvorbis -q:a 10 mono.ogg
 PATH=/usr/bin:/bin "$app/Contents/MacOS/Maccom" mono.ogg
 [[ $(ffprobe -v error -show_entries stream=channels -of csv=p=0 'mono - Compressed.ogg') == 1 ]]
 ffmpeg -v error -i test.mp4 -c copy clip.mov
-PATH=/usr/bin:/bin "$app/Contents/MacOS/Maccom" --convert photo.jpg alpha.png music.wav song.MP3 test.mp4 clip.mov
+magick photo.jpg sample.pdf
+PATH=/usr/bin:/bin "$app/Contents/MacOS/Maccom" --convert photo.jpg alpha.png music.wav song.MP3 test.mp4 clip.mov sample.pdf
 for copy in *' - Converted.'*; do
     case "$copy" in
-        *.jpg|*.jpeg|*.png|*.webp|*.heic|*.avif|*.gif|*.tiff|*.bmp|*.jp2|*.qoi) magick identify -quiet "$copy" > /dev/null ;;
+        *.jpg|*.jpeg|*.png|*.webp|*.heic|*.avif|*.gif|*.tiff|*.bmp|*.jp2|*.qoi|*.ico) magick identify -quiet "$copy" > /dev/null ;;
+        *.pdf) test -s "$copy" ;;
         *) ffmpeg -v error -xerror -i "$copy" -f null - ;;
     esac
 done

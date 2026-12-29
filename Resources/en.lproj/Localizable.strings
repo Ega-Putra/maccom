@@ -76,4 +76,7 @@
 "Converting…" = "Converting…";
 "Unsupported conversion." = "Unsupported conversion.";
 "Choose GIF, WebP or TIFF for multiple frames." = "Choose GIF, WebP or TIFF for multiple frames.";
-"Choose images, videos or audio from one category." = "Choose images, videos or audio from one category.";
+"Choose images, videos, audio or PDFs from one category." = "Choose images, videos, audio or PDFs from one category.";
+"This video has no audio track." = "This video has no audio track.";
+"%d pages" = "%d pages";
+"Page %d" = "Page %d";

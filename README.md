@@ -5,7 +5,7 @@
 <p align="center"><strong>Compress PDFs, Office files, photos, music and videos right in Finder.</strong><br>
 Convert images, audio and video. Keep the original. Everything runs on your Mac.</p>
 <p align="center">
-  <a href="https://github.com/Ega-Putra/maccom/releases/tag/v1.1.0"><img alt="Download 1.1.0 preview" src="https://img.shields.io/badge/download-1.1.0%20preview-0969DA?style=flat-square"></a>
+  <a href="https://github.com/Ega-Putra/maccom/releases/tag/v1.2.0"><img alt="Download 1.2.0 preview" src="https://img.shields.io/badge/download-1.2.0%20preview-0969DA?style=flat-square"></a>
   <img alt="macOS 14 and later" src="https://img.shields.io/badge/macOS-14%2B-24292F?style=flat-square">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-native-F05138?style=flat-square">
   <a href="LICENSE"><img alt="GPL v3.0" src="https://img.shields.io/badge/license-GPL--3.0-238636?style=flat-square"></a>
@@ -21,20 +21,20 @@ Select a presentation and a video together, right-click, and choose **Compress F
 
 ## Download
 
-**New in 1.1.0** · [Convert images, video and audio](#convert-a-file) or [compress music](#compress-music) directly from Finder.
+**New in 1.2.0** · [Convert PDF ↔ images, merge photos into PDF, export video to GIF/WebP/audio, and convert images to ICO](#convert-a-file).
 
 Choose one installer for **macOS Sonoma 14 or later**. Check **Apple menu → About This Mac** if you're unsure.
 
-| Your Mac | Download v1.1.0 | Installed size |
+| Your Mac | Download v1.2.0 | Installed size |
 | --- | --- | ---: |
-| Apple M-series chip | [Apple Silicon · 47.8 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/Maccom-1.1.0-apple-silicon-preview.dmg) | 149 MiB |
-| Intel processor | [Intel · 60.5 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/Maccom-1.1.0-intel-preview.dmg) | 209 MiB |
-| One installer for both | [Universal · 105.8 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/Maccom-1.1.0-universal-preview.dmg) | 356 MiB |
+| Apple M-series chip | [Apple Silicon · 47.8 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.2.0/Maccom-1.2.0-apple-silicon-preview.dmg) | 149 MiB |
+| Intel processor | [Intel · 60.4 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.2.0/Maccom-1.2.0-intel-preview.dmg) | 209 MiB |
+| One installer for both | [Universal · 106.0 MiB](https://github.com/Ega-Putra/maccom/releases/download/v1.2.0/Maccom-1.2.0-universal-preview.dmg) | 356 MiB |
 
 All three packages include the same features, FFmpeg, FFprobe and ImageMagick. No account, Homebrew installation or first-run download is needed.
 
 > [!IMPORTANT]
-> **Preview build.** These DMGs are locally signed and have not been notarized by Apple. macOS may block a downloaded copy. [Build from source](docs/BUILD.md) if you prefer. [SHA-256 checksums](https://github.com/Ega-Putra/maccom/releases/download/v1.1.0/SHA256SUMS) are available for every package.
+> **Preview build.** These DMGs are locally signed and have not been notarized by Apple. macOS may block a downloaded copy. [Build from source](docs/BUILD.md) if you prefer. [SHA-256 checksums](https://github.com/Ega-Putra/maccom/releases/download/v1.2.0/SHA256SUMS) are available for every package.
 
 ## Quick start
 
@@ -51,11 +51,12 @@ Right-click a file and open **Convert To** below **Compress**, or click **Conver
 
 | Input | Output options |
 | --- | --- |
-| Images | JPG, JPEG, PNG, WebP, HEIC, AVIF, GIF, TIFF, BMP, JP2, QOI |
-| Videos | MP4, MOV, M4V, MKV, WebM, AVI |
+| Images | JPG, JPEG, PNG, WebP, HEIC, AVIF, GIF, TIFF, BMP, JP2, QOI, ICO, PDF |
+| Videos | MP4, MOV, M4V, MKV, WebM, AVI, GIF, WebP, MP3, M4A, AAC, WAV, FLAC |
 | Audio | MP3, M4A, AAC, WAV, FLAC, AIFF, OGG, Opus, CAF, WMA |
+| PDF | PNG, JPG, JPEG, WebP, HEIC, TIFF |
 
-Conversion saves a separate copy such as `Photo - Converted.jpg` even when it grows. JPEG uses a white background for transparency. For animations choose GIF or WebP. Video conversion re-encodes the main video and audio tracks and omits subtitles. Codec support varies by source.
+Conversion saves a separate copy such as `Photo - Converted.jpg` even when it grows. Multiple selected images convert into a single multi-page PDF, and multi-page PDFs export one image per page. JPEG uses a white background for transparency. For animations choose GIF or WebP. Video conversion re-encodes the main video and audio tracks and omits subtitles, or extracts the main audio track when converting to an audio format. Turn on **Advanced mode** to pick a quality level in **Convert Files…**. Codec support varies by source.
 
 ### Pick a level
 
@@ -146,4 +147,4 @@ If Maccom helped you fit an attachment under a size limit, a star helps other Ma
 
 ## License
 
-Maccom source is licensed under [GNU GPL v3.0 only](LICENSE). The bundled command-line tools and their dependencies retain their respective licenses. See [third-party notices](Vendor/Licenses), [media sources and build recipes](Vendor/SOURCES.md) and the [release assets](https://github.com/Ega-Putra/maccom/releases/tag/v1.1.0).
+Maccom source is licensed under [GNU GPL v3.0 only](LICENSE). The bundled command-line tools and their dependencies retain their respective licenses. See [third-party notices](Vendor/Licenses), [media sources and build recipes](Vendor/SOURCES.md) and the [release assets](https://github.com/Ega-Putra/maccom/releases/tag/v1.2.0).

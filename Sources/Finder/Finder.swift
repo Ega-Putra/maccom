@@ -3,7 +3,7 @@ import FinderSync
 @objc(MaccomFinder)
 final class MaccomFinder: FIFinderSync {
     // Finder forwards menu tags, but may discard identifiers and represented objects.
-    private let conversionFormats = Documents.imageTargets + Documents.videoTargets + Documents.audioTargets
+    private let conversionFormats = Documents.allTargets
     private let conversionBase = 100
 
     override init() {
@@ -40,7 +40,8 @@ final class MaccomFinder: FIFinderSync {
             convert.image = NSImage(systemSymbolName: "arrow.triangle.2.circlepath", accessibilityDescription: nil)
             let submenu = NSMenu()
             convert.submenu = submenu
-            for (index, format) in conversionFormats.enumerated() where formats.contains(format) {
+            for format in formats {
+                guard let index = conversionFormats.firstIndex(of: format) else { continue }
                 let entry = submenu.addItem(withTitle: format.uppercased(), action: #selector(compress(_:)), keyEquivalent: "")
                 entry.target = self
                 entry.representedObject = files

@@ -4,7 +4,7 @@
 
 Kompres PDF, dokumen Office, gambar, musik, dan video langsung dari Finder. File asli tetap di tempatnya. Kompresi menyimpan salinan yang lebih kecil. Konversi menyimpan salinan dalam format pilihanmu.
 
-[English](../README.md) · [Unduh versi 1.1.0](https://github.com/Ega-Putra/maccom/releases/tag/v1.1.0) · [Perbandingan ukuran](../README.md#compression-results) · [Panduan build](BUILD.md)
+[English](../README.md) · [Unduh versi 1.2.0](https://github.com/Ega-Putra/maccom/releases/tag/v1.2.0) · [Perbandingan ukuran](../README.md#compression-results) · [Panduan build](BUILD.md)
 
 <p align="center">
   <a href="media/maccom-demo.mp4"><img src="images/maccom-demo.gif" width="800" alt="Kompresi contoh MP4 di Finder dengan preset High, dari 39,4 MB menjadi 690 KB"></a><br>
@@ -13,7 +13,7 @@ Kompres PDF, dokumen Office, gambar, musik, dan video langsung dari Finder. File
 
 ## Instalasi
 
-**Baru di v1.1.0** · Semua installer menyertakan [kompresi musik](#kompres-musik) dan [konversi format](#konversi-format).
+**Baru di v1.2.0** · Perluasan [konversi format](#konversi-format): PDF ↔ gambar, gabung banyak gambar jadi PDF, ekspor video ke GIF/WebP/audio, ICO, dan pilihan kualitas pada **Konversi File…**.
 
 1. Buka **Tentang Mac Ini** di menu Apple. Pilih DMG Apple Silicon untuk chip seri M atau Intel untuk prosesor Intel. Paket Universal bisa dipakai untuk keduanya. Butuh macOS 14 atau lebih baru.
 2. Buka DMG dan seret Maccom ke folder Aplikasi. Keluarkan DMG lalu buka Maccom dari Aplikasi.
@@ -31,11 +31,12 @@ Aktifkan **Mode lanjutan** untuk memilih Rendah, Sedang, atau Tinggi. Rendah mem
 
 Klik kanan file di Finder, buka **Konversi ke** di bawah **Kompres**, lalu pilih format tujuan. Di aplikasi, pilih **Konversi File…**. Untuk konversi sekaligus, pilih file dari satu kategori. Format yang sudah dipakai salah satu file akan disembunyikan.
 
-- Gambar bisa dikonversi ke JPG, JPEG, PNG, WebP, HEIC, AVIF, GIF, TIFF, BMP, JP2, atau QOI.
-- Video bisa dikonversi ke MP4, MOV, M4V, MKV, WebM, atau AVI.
+- Gambar bisa dikonversi ke JPG, JPEG, PNG, WebP, HEIC, AVIF, GIF, TIFF, BMP, JP2, QOI, ICO, atau PDF (banyak gambar sekaligus digabung menjadi satu PDF).
+- Video bisa dikonversi ke MP4, MOV, M4V, MKV, WebM, AVI, animasi GIF/WebP, atau diekstrak audionya ke MP3, M4A, AAC, WAV, dan FLAC.
 - Audio bisa dikonversi ke MP3, M4A, AAC, WAV, FLAC, AIFF, OGG, Opus, CAF, atau WMA.
+- PDF bisa diekspor ke PNG, JPG, JPEG, WebP, HEIC, atau TIFF (satu gambar per halaman).
 
-Maccom menyimpan salinan seperti `Foto - Dikonversi.jpg` meskipun ukurannya bertambah. Bagian transparan menjadi putih pada JPEG. Untuk animasi, pilih GIF atau WebP. Konversi video menyertakan video utama dan trek audio tanpa subtitel. Hasil bergantung pada codec sumber.
+Maccom menyimpan salinan seperti `Foto - Dikonversi.jpg` meskipun ukurannya bertambah. Bagian transparan menjadi putih pada JPEG. Untuk animasi, pilih GIF atau WebP. Konversi video menyertakan video utama dan trek audio tanpa subtitel. Aktifkan **Mode lanjutan** untuk memilih tingkat kualitas pada **Konversi File…**. Hasil bergantung pada codec sumber.
 
 ### Kompres musik
 

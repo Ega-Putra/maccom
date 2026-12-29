@@ -76,4 +76,7 @@
 "Converting…" = "Mengonversi…";
 "Unsupported conversion." = "Konversi tidak didukung.";
 "Choose GIF, WebP or TIFF for multiple frames." = "Pilih GIF, WebP, atau TIFF untuk file dengan beberapa bingkai.";
-"Choose images, videos or audio from one category." = "Pilih file dari satu kategori saja, gambar, video, atau audio.";
+"Choose images, videos, audio or PDFs from one category." = "Pilih file dari satu kategori saja: gambar, video, audio, atau PDF.";
+"This video has no audio track." = "Video ini tidak memiliki trek audio.";
+"%d pages" = "%d halaman";
+"Page %d" = "Halaman %d";
